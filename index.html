@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Verdict</title>
+<meta name="claude:search" content="Verdict is a decision app for pros and cons lists and for comparing several options in a weighted decision matrix. Each pro and con is scored by impact times chance; lists get a letter grade, a 0 to 100 score, a GO or NO-GO verdict, a best and worst case range and a what-would-flip-it check. It has gut-check questions, templates, deadlines, side-by-side comparison, a ranked board, a decision journal with insights, a coin flip, a sync code and a guided tour. Black, steel and gold look with a scales-of-justice emblem.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="assets/icon-32.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#09090a;--ln:#30343a;--ink:#ecebe6;--mu:#959ca4;--gold:#d8a840;--gold2:#f3d27a;--steel:#c9cdd2;--pro:#3d7eff;--con:#e8262c;--mid:#8a9099;--cut:polygon(0 0,calc(100% - var(--k,14px)) 0,100% var(--k,14px),100% 100%,var(--k,14px) 100%,0 calc(100% - var(--k,14px)))}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg) repeating-linear-gradient(135deg,rgba(255,255,255,.016) 0 2px,transparent 2px 9px);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.an{font-family:Anton,Impact,"Arial Narrow",sans-serif;font-weight:400;line-height:1.02;margin:0;text-transform:uppercase}
+h3,.os{font-family:Oswald,"Arial Narrow",sans-serif;font-weight:600;text-transform:uppercase;margin:0;line-height:1.15}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.b{--k:9px;clip-path:var(--cut);display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;background:#2b2f34;font:600 15px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.03em}
+.b:hover{background:#383d43}.b.pri{background:linear-gradient(180deg,var(--gold2),var(--gold) 55%,#a87a22);color:#120d02}.b.pri:hover{filter:brightness(1.08)}.b.sm{min-height:36px;padding:0 12px;font-size:13px}
+:focus-visible{outline:3px solid var(--gold2);outline-offset:-3px}
+input,select,textarea{background:#0f1012;border:2px solid var(--ln);border-radius:0;padding:9px 11px;font-size:16px}
+input:focus,textarea:focus,select:focus{border-color:var(--gold);outline:none}
+.plate{--k:16px;clip-path:var(--cut);background:linear-gradient(180deg,#1d1f22,#141618);box-shadow:inset 0 1px 0 #3a3e44}
+.mu{color:var(--mu)}.pro{--c:var(--pro)}.con{--c:var(--con)}.mid{--c:var(--mid)}.gld{--c:var(--gold)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:radial-gradient(ellipse 420px 90px at 90px 50%,rgba(216,168,64,.16),transparent),#000;border-bottom:3px solid;border-image:linear-gradient(90deg,#6b5220,var(--gold),#6b5220) 1;position:sticky;top:0;z-index:20;padding-top:env(safe-area-inset-top)}
+.hw{display:flex;align-items:center;gap:14px;padding:8px 18px}
+.logo{display:flex;align-items:center;gap:10px;font-size:32px;margin-right:6px;background:linear-gradient(180deg,#fff,#b9bec4 55%,#7d838a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo img{height:48px;width:auto;display:block}
+.tabs{display:flex;gap:2px}
+.tabs button{color:#8c939b;font:600 18px Oswald,sans-serif;text-transform:uppercase;padding:0 14px;min-height:48px;border-bottom:4px solid transparent;margin-bottom:-3px;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--gold)}
+.hr{margin-left:auto;display:flex;gap:8px;align-items:center}
+#sync{font-size:13px;color:#7f868e}
+#gear{width:48px;padding:0}
+#gear[aria-selected=true]{background:var(--gold);color:#120d02}
+.bnav{display:none}
+@media(max-width:900px){.tabs,#gear,#sync{display:none}.hw{gap:8px;padding:8px 12px}.logo{font-size:24px}.logo img{height:40px}#new span,#undo span{display:none}#undo,#new{width:48px;padding:0}
+ body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+ .bnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:45;background:#000;border-top:3px solid #6b5220;padding-bottom:env(safe-area-inset-bottom)}
+ .bnav button{min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#8c939b;font:600 12px Oswald,sans-serif;text-transform:uppercase}
+ .bnav button[aria-selected=true]{color:var(--gold2);box-shadow:inset 0 3px 0 var(--gold)}
+ .bnav svg{width:24px;height:24px}}
+</style>
+<header>
+  <div class="hw">
+    <div class="logo an"><img src="assets/emblem.png" alt="" width="58" height="48">Verdict</div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-v="decide" aria-selected="true">Decide</button>
+      <button role="tab" data-v="compare" aria-selected="false">Compare</button>
+      <button role="tab" data-v="ranks" aria-selected="false">Ranks &amp; journal</button>
+    </nav>
+    <div class="hr">
+      <span id="sync">Saved in this browser</span>
+      <button class="b" id="undo" title="Undo (Ctrl+Z)" aria-label="Undo">↶<span> Undo</span></button>
+      <button class="b" id="gear" data-v="settings" aria-label="Settings" title="Settings" aria-selected="false"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="6.6" stroke-width="3"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/><path d="M20 12L23 12M17.7 17.7L19.8 19.8M12 20L12 23M6.3 17.7L4.2 19.8M4 12L1 12M6.3 6.3L4.2 4.2M12 4L12 1M17.7 6.3L19.8 4.2" stroke-width="3.8"/></svg></button>
+      <button class="b pri" id="new" aria-label="New decision">+<span> New decision</span></button>
+    </div>
+  </div>
+</header>
+
+<style>
+.app{display:grid;grid-template-columns:290px minmax(0,1fr);min-height:calc(100vh - 68px)}
+aside{background:#0e0f10;border-right:3px solid #1d2023;padding:16px;display:flex;flex-direction:column;gap:12px}
+.ah{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{--k:7px;clip-path:var(--cut);min-height:38px;padding:0 12px;background:#24272b;font:600 14px Oswald,sans-serif;text-transform:uppercase}
+.chips button[aria-pressed=true]{background:var(--steel);color:#0c0d0e}
+#side{display:flex;flex-direction:column;gap:6px}
+.li{--k:10px;clip-path:var(--cut);display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center;text-align:left;padding:8px;background:#1a1c1f}
+.li[aria-current=true]{background:#2a2e33;box-shadow:inset 4px 0 0 var(--gold)}
+.gb{--k:8px;clip-path:var(--cut);height:52px;display:grid;place-items:center;background:var(--c);color:#fff;font:400 28px Anton,Impact,sans-serif}
+.li b{display:block;font-weight:700;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li small{color:var(--mu);font-size:13px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}aside{display:none;position:fixed;inset:0 0 calc(67px + env(safe-area-inset-bottom)) 0;z-index:40;overflow:auto;border:0;padding-top:calc(16px + env(safe-area-inset-top))}aside.open{display:flex}.ah{display:flex;justify-content:space-between;align-items:center}.ah h2{font-size:30px}}
+</style>
+<div class="app">
+  <aside id="aside">
+    <div class="ah"><h2>Decisions</h2><button class="b" data-a="lists">Close</button></div>
+    <input id="q" type="search" placeholder="Search decisions or tags" aria-label="Search decisions">
+    <div class="chips" id="filt">
+      <button data-f="open" aria-pressed="true">Open</button>
+      <button data-f="done" aria-pressed="false">Committed</button>
+      <button data-f="arch" aria-pressed="false">Archived</button>
+      <button data-f="all" aria-pressed="false">All</button>
+    </div>
+    <div id="side"></div>
+  </aside>
+
+<style>
+main{padding:24px clamp(14px,3vw,34px) 60px;max-width:1240px;width:100%}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:22px;align-items:start}
+@media(max-width:1060px){.top{grid-template-columns:minmax(0,1fr)}}
+.kind{font:600 13px Oswald,sans-serif;text-transform:uppercase;color:var(--gold2)}
+.title{width:100%;resize:none;overflow:hidden;display:block;font:400 clamp(34px,4.6vw,54px)/1.04 Anton,Impact,sans-serif;text-transform:uppercase;background:transparent;border:2px solid transparent;padding:4px 6px;margin-left:-8px}
+.title:hover{border-color:var(--ln)}
+#desc,#notes{width:100%;min-height:72px;resize:vertical;margin-top:10px}
+.meta{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:12px}
+.meta label{display:flex;gap:8px;align-items:center;font:600 14px Oswald,sans-serif;text-transform:uppercase;color:var(--mu)}
+.due{--k:6px;clip-path:var(--cut);font:600 14px Oswald,sans-serif;text-transform:uppercase;padding:5px 12px;background:#2b2f34}
+.due.late{background:var(--con);color:#fff}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.acts .b{min-height:40px;padding:0 14px;font-size:14px}
+.b.dng{color:#ff6a6e}.b.dng.arm{background:var(--con);color:#fff}
+.sample{font-size:13px;color:var(--mu);margin-top:6px}
+.score{background:#000 repeating-linear-gradient(135deg,rgba(255,255,255,.025) 0 2px,transparent 2px 8px);padding:24px;box-shadow:inset 0 8px 0 var(--c)}
+.gr{display:flex;gap:18px;align-items:flex-end;padding-top:6px}
+.gl{font:400 clamp(120px,13vw,170px)/.82 Anton,Impact,sans-serif;color:var(--c);display:inline-block}
+.gl.pop{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(.6);opacity:.3}100%{transform:scale(1);opacity:1}}
+.vd{font:400 40px/1 Anton,Impact,sans-serif;text-transform:uppercase;overflow-wrap:anywhere}
+.vd.sm{font-size:30px}
+.sc{font:500 15px Oswald,sans-serif;text-transform:uppercase;color:#a3aab2;margin-top:8px}
+.bal{display:flex;height:24px;margin:20px 0 6px;background:#2a2d31;gap:3px}
+.bal i,.ob i{display:block;height:100%;transition:width .45s cubic-bezier(.3,.8,.3,1)}
+.bl{display:flex;justify-content:space-between;gap:8px;font:500 14px Oswald,sans-serif;text-transform:uppercase;color:#a3aab2}
+.how{color:var(--gold2);font:600 14px Oswald,sans-serif;text-transform:uppercase;text-decoration:underline;text-underline-offset:3px;min-height:36px;margin-top:4px}
+.sub{border-top:2px solid #24272b;margin-top:16px;padding-top:14px;font-size:15px}
+.sub h3{font-size:16px;color:var(--gold2);margin-bottom:8px}
+.sub h3 em{font-style:normal;color:var(--ink);background:#2b2f34;padding:1px 8px;margin-left:6px;font-size:13px}
+.sub h3 em.f{background:var(--con)}.sub h3 em.m{background:#6b5220}
+.fl{margin:0;padding-left:18px}.fl li{margin:3px 0}
+.rg{position:relative;height:18px;background:#24272b;margin:10px 0 6px}
+.rg .band{position:absolute;top:0;bottom:0;background:linear-gradient(90deg,var(--con),#6b7076 50%,var(--pro))}
+.rg .mk{position:absolute;top:-6px;bottom:-6px;width:5px;margin-left:-2px;background:var(--ink)}
+.rg .z{position:absolute;top:0;bottom:0;border-inline:2px dashed #555a60}
+.hg{display:grid;grid-template-columns:52px minmax(0,1fr) 44px;gap:8px;align-items:center;font:500 14px Oswald,sans-serif;text-transform:uppercase;margin:6px 0}
+.hg .tr{height:12px;background:#24272b;position:relative}
+.hg .tr i{position:absolute;top:0;bottom:0;background:var(--c)}
+.hg .tr::after{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:3px;background:#6b7076}
+.pips{display:flex;gap:4px;margin:6px 0}
+.pips i{flex:1;height:10px;background:#24272b}.pips i.on{background:var(--gold)}
+.tips{margin:6px 0 0;padding-left:18px;color:#a3aab2;font-size:14px}
+.jr{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.jr .b{min-height:40px;font-size:14px}
+.jr .b[aria-pressed=true]{background:var(--steel);color:#0c0d0e}
+.score .b.flip{margin-top:14px;width:100%}
+.orow{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 34px;gap:10px;align-items:center;margin:8px 0;font-weight:600}
+.orow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ob{height:16px;background:#24272b}.ob i{background:var(--c)}
+.orow b{font:400 20px Anton,Impact,sans-serif;text-align:right}
+</style>
+<style>
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:26px}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+.col{padding:18px;box-shadow:inset 0 8px 0 var(--c),inset 0 9px 0 #3a3e44}
+.ch{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding-top:4px}
+.ch h2{font-size:44px;color:var(--c)}
+.ch span{font:400 30px Anton,Impact,sans-serif}
+.add{display:grid;grid-template-columns:minmax(0,1fr) 64px minmax(0,118px) auto;gap:6px;margin:12px 0}
+@media(max-width:480px){.add{grid-template-columns:64px minmax(0,1fr) auto}.add input{grid-column:1/-1}}
+.add .b{background:var(--c);color:#fff}
+.hint{font-size:13px;color:var(--mu);margin:-4px 0 6px}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 10px 10px 14px;margin-top:6px;background:#0f1012;box-shadow:inset 4px 0 0 var(--c);touch-action:pan-y;transition:transform .2s}
+.it.drag{transition:none}
+.it[data-sw=del]{background:#3a0d0f}.it[data-sw=kind]{background:#2e2410}
+.it.new{animation:pop .4s ease-out}
+.itx{border-color:transparent;background:transparent;font-weight:600;padding:6px 8px;margin-left:-8px}
+.itx:hover{border-color:var(--ln)}
+.ir{grid-column:1/-1;display:grid;grid-template-columns:62px minmax(0,1fr) 30px;gap:12px;align-items:center}
+.ir small,.ir2 small{font:600 12px Oswald,sans-serif;text-transform:uppercase;color:var(--mu)}
+.ir2{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:4px}
+.ir2 select{padding:6px 8px;min-height:40px}
+.pts{margin-left:auto;font:400 22px Anton,Impact,sans-serif;color:var(--c)}
+.pts small{color:var(--mu);font-size:12px;margin-right:6px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:32px;padding:0;border:0;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:8px;background:linear-gradient(to right,var(--c) var(--p),#2c3034 var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-7px;background:var(--ink);border:4px solid var(--c)}
+input[type=range]::-moz-range-track{height:8px;background:#2c3034}
+input[type=range]::-moz-range-progress{height:8px;background:var(--c)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:0;background:var(--ink);border:4px solid var(--c)}
+.wv{font:400 24px Anton,Impact,sans-serif;text-align:right;color:var(--ink)}
+.kd{--k:6px;clip-path:var(--cut);min-height:32px;width:62px;font:600 13px Oswald,sans-serif;background:#2b2f34}
+.kd.gut{background:var(--steel);color:#0c0d0e}
+.del{width:44px;height:44px;font-size:24px;color:var(--mu)}.del:hover{color:var(--con)}
+.empty{color:var(--mu);padding:14px 0}
+.low{margin-top:22px}
+.low h3{font-size:22px}
+</style>
+<style>
+.mxw{margin-top:26px;padding:18px;box-shadow:inset 0 8px 0 var(--gold),inset 0 9px 0 #3a3e44}
+.mxw h2{font-size:40px;padding-top:4px}
+.scroll{overflow-x:auto}
+.mt{border-collapse:collapse;margin-top:12px;min-width:100%}
+.mt th,.mt td{padding:6px;border-bottom:2px solid #24272b;text-align:left;vertical-align:middle}
+.mt th{font:600 13px Oswald,sans-serif;text-transform:uppercase;color:var(--mu)}
+.mt .on,.mt .cn{min-width:120px;width:100%;font-weight:600;padding:7px 8px}
+.mt select{padding:6px 4px;min-height:40px;min-width:58px}
+.mt .tot td{font:400 26px Anton,Impact,sans-serif;color:var(--gold2);border-bottom:0}
+.mt .ohd{display:flex;gap:2px;align-items:center}
+.mt .x{width:36px;height:40px;color:var(--mu);font-size:20px;flex:none}.mt .x:hover{color:var(--con)}
+.addc{display:grid;grid-template-columns:minmax(0,1fr) 80px auto;gap:6px;margin-top:14px}
+.gc{margin-top:22px;padding:18px}
+.gc summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px}
+.gc summary::-webkit-details-marker{display:none}
+.gc summary h2{font-size:32px}
+.gc summary span{font:600 14px Oswald,sans-serif;text-transform:uppercase;color:var(--gold2)}
+.q{padding:12px 0;border-top:2px solid #24272b}
+.q label{display:block;font-weight:700;margin-bottom:6px}
+.q textarea{width:100%;min-height:58px;resize:vertical}
+.q .row{margin-top:6px}
+</style>
+<style>
+.vh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:18px}
+.vh h1{font-size:clamp(40px,5vw,60px)}
+.cg{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-top:18px}
+.cc{padding:18px;box-shadow:inset 0 8px 0 var(--c)}
+.cc .gl{font-size:104px;padding-top:8px}
+.cc h3{font-size:22px;margin:10px 0 6px}
+.cc ul{margin:6px 0 12px;padding-left:18px;font-size:15px}
+.cc h4{margin:12px 0 0;font:600 14px Oswald,sans-serif;text-transform:uppercase;color:var(--c)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.st{padding:16px}
+.st b{display:block;font:400 52px/1 Anton,Impact,sans-serif;color:var(--gold2)}
+.st span{color:var(--mu);font:500 14px Oswald,sans-serif;text-transform:uppercase}
+.rk{display:grid;grid-template-columns:34px 52px minmax(0,1fr);gap:12px;align-items:center;padding:10px 0;border-bottom:2px solid #1d2023}
+.rk .n{font:400 28px Anton,Impact,sans-serif;color:var(--gold)}
+.rb{height:14px;background:#1d2023;margin-top:6px}.rb i{display:block;height:100%;background:var(--c)}
+.rk button{text-align:left;font-weight:700}
+.jt{width:100%;border-collapse:collapse;margin-top:10px}
+.jt td,.jt th{padding:10px 8px;border-bottom:2px solid #1d2023;text-align:left;vertical-align:middle}
+.jt th{font:600 14px Oswald,sans-serif;text-transform:uppercase;color:var(--mu)}
+.tag{font:400 20px Anton,Impact,sans-serif;color:var(--c)}
+section.blk{margin-top:32px}
+section.blk>h2{font-size:34px;margin-bottom:10px}
+.lead{font-size:18px;font-weight:600;margin:6px 0 14px;max-width:70ch}
+.ib{display:grid;grid-template-columns:7em minmax(0,1fr) 9em;gap:12px;align-items:center;padding:8px 0;border-bottom:2px solid #1d2023}
+.ib b{font:400 22px Anton,Impact,sans-serif}.ib span{font-size:14px;color:var(--mu);text-align:right}
+.ib .rb{margin:0;height:16px}.ib .rb i{background:var(--gold)}
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px}
+.sp{padding:22px}
+.sp h2{font-size:32px;margin-bottom:6px}
+.sp p{margin:6px 0 12px;color:#b9bfc6}
+.sp textarea{width:100%;min-height:92px;font:13px/1.4 ui-monospace,Menlo,monospace;resize:vertical;word-break:break-all}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.fld{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:2px solid #24272b}
+.fld b{display:block}.fld small{color:var(--mu)}
+.qe{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px;margin-top:6px}
+.qe input{font-size:15px}
+.pill{--k:6px;clip-path:var(--cut);display:inline-block;padding:4px 12px;font:600 13px Oswald,sans-serif;text-transform:uppercase;background:#2b2f34}
+.pill.ok{background:var(--gold);color:#120d02}
+.about{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.about img{width:150px;height:auto}
+@media(max-width:600px){.jt thead{display:none}.jt tr{display:grid;padding-block:10px;border-bottom:2px solid #1d2023}.jt td{border:0;padding:3px 0}.ib{grid-template-columns:5em minmax(0,1fr);}.ib span{grid-column:1/-1;text-align:left}}
+</style>
+  <main id="main"></main>
+</div>
+
+<nav class="bnav" aria-label="Sections">
+  <button data-a="lists"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Lists</button>
+  <button data-v="decide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 3v18M5 7h14M5 7l-3 7h6zM19 7l-3 7h6z"/></svg>Decide</button>
+  <button data-v="compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M4 4h6v16H4zM14 4h6v16h-6z"/></svg>Compare</button>
+  <button data-v="ranks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Ranks</button>
+  <button data-v="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="6.6" stroke-width="3"/><path d="M20 12L23 12M17.7 17.7L19.8 19.8M12 20L12 23M6.3 17.7L4.2 19.8M4 12L1 12M6.3 6.3L4.2 4.2M12 4L12 1M17.7 6.3L19.8 4.2" stroke-width="3.8"/></svg>Settings</button>
+</nav>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;place-items:center;z-index:50;padding:16px}
+.ov.on{display:grid}
+.md{--k:18px;clip-path:var(--cut);background:#141618;max-width:680px;width:100%;padding:24px;box-shadow:inset 0 6px 0 var(--gold);max-height:90vh;overflow:auto}
+.md.wide{max-width:920px}
+.md h2{font-size:40px;margin:6px 0 12px}
+.md h3.sec{color:var(--gold2);margin:16px 0 8px}
+.tg{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.tg button{--k:10px;clip-path:var(--cut);text-align:left;padding:14px;background:#24272b;min-height:84px}
+.tg button:hover{background:#30343a}
+.tg b{display:block;font:400 22px Anton,Impact,sans-serif;text-transform:uppercase}
+.tg small{color:var(--mu)}
+.coin{width:160px;height:160px;border-radius:50%;margin:16px auto;display:grid;place-items:center;font:400 34px Anton,Impact,sans-serif;background:radial-gradient(circle at 35% 30%,var(--gold2),var(--gold) 55%,#8a6418);color:#120d02;box-shadow:inset 0 0 0 8px #a57a22}
+.coin.spin{animation:sp .9s ease-out}
+@keyframes sp{from{transform:rotateY(0)}to{transform:rotateY(1800deg)}}
+.hs{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.hs section{background:#1d2023;padding:14px;box-shadow:inset 4px 0 0 var(--gold)}
+.hs section.big{grid-column:1/-1}
+.hs h3{font-size:18px;margin-bottom:4px;color:var(--gold2)}
+.hs p{margin:0 0 6px;font-size:15px;color:#c3c8ce}
+.gt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin-top:6px;font-size:15px}
+.ex{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:4px 14px;font-size:15px;margin:8px 0}
+.ex b{font-family:Oswald,sans-serif;text-transform:uppercase;font-size:13px;color:var(--mu)}
+.tour{text-align:center}
+.tour .ti{font:400 120px/1 Anton,Impact,sans-serif;color:var(--gold);margin:8px 0}
+.tour p{font-size:17px;color:#c3c8ce;max-width:46ch;margin:8px auto}
+.dots{display:flex;gap:8px;justify-content:center;margin:16px 0}
+.dots i{width:28px;height:6px;background:#30343a}.dots i.on{background:var(--gold)}
+.tnav{display:flex;justify-content:space-between;gap:8px}
+.demo{display:inline-grid;grid-template-columns:auto auto auto;gap:4px 16px;text-align:left;background:#0f1012;padding:12px 16px;margin:8px 0;box-shadow:inset 4px 0 0 var(--pro)}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--gold);color:#120d02;padding:12px 20px;font:600 15px Oswald,sans-serif;text-transform:uppercase;display:none;z-index:60;max-width:90vw;align-items:center;gap:14px}
+#toast.on{display:flex}
+#toast button{text-decoration:underline;font-weight:700;min-height:32px}
+@media(max-width:900px){#toast{bottom:calc(84px + env(safe-area-inset-bottom))}}
+</style>
+<div class="ov" id="ov" role="dialog" aria-modal="true"><div class="md" id="md"></div></div>
+<div id="toast" role="status"></div>
+<input type="file" id="imp" accept=".json,application/json" hidden>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const LS='verdict.v1',LK='verdict.known',LP='verdict.prefs',LT='verdict.tour';
+const CH=[[100,'Certain'],[75,'Likely'],[50,'50 / 50'],[25,'Unlikely'],[10,'Long shot']];
+const DQ=[['q1','How will I feel about this in 10 minutes? In 10 months? In 10 years?'],['q2','Can I undo it if it goes wrong — and what would that cost?'],['q3','What would I tell my best friend to do?'],['q4','What is the worst realistic outcome, and could I live with it?'],['q5','What would I regret more: doing it, or not doing it?'],['q6','What am I afraid of — and is that fear a fact?'],['q7','If I had to decide in 60 seconds, what would I pick?']].map(([id,t])=>({id,t}));
+const S={lists:[],cur:null,view:'decide',filter:'open',q:'',cmp:[],undo:[],pre:null,arm:false,code:'',pw:{},pg:'',gc:false};
+const P={band:5,dw:5,dp:100,sort:'w',last:{},qs:null};
+try{Object.assign(P,JSON.parse(localStorage.getItem(LP)||'{}'))}catch(e){}
+if(![2,5,10].includes(+P.band))P.band=5;
+if(!Array.isArray(P.qs))P.qs=DQ.map(q=>({...q}));
+if(!P.last||typeof P.last!=='object')P.last={};
+let col=null,synced=false,dl=null,syncMsg='Saved in this browser';
+
+const TPL=[
+ {n:'Job offer',d:'Take a new role or stay put',t:'Take the new job offer?',i:[['pro','Higher base salary',8,'logic',100],['pro','Bigger scope and a team to lead',7,'logic',75],['pro','Fast track to director',10,'logic',25],['con','Lose unvested equity',6,'logic',100],['con','Longer commute',4,'logic',100],['con','Leaving people I trust',5,'gut',100]]},
+ {n:'Move cities',d:'Relocate for a new life',t:'Move to a new city?',i:[['pro','Better career market',8,'logic',75],['pro','Lower cost of living',6,'logic',100],['pro','Adventure',5,'gut',100],['con','Far from family and friends',8,'gut',100],['con','Moving costs',4,'logic',100],['con','Hard to build a social circle',6,'gut',50]]},
+ {n:'Buy a home',d:'Buy or keep renting',t:'Buy instead of rent?',i:[['pro','Build equity',8,'logic',75],['pro','Freedom to renovate',5,'gut',100],['pro','Stable monthly cost',6,'logic',100],['con','Large down payment',7,'logic',100],['con','Big repair bill',7,'logic',25],['con','Harder to move',6,'logic',100]]},
+ {n:'Start a business',d:'Go independent',t:'Start my own business?',i:[['pro','Full control',7,'gut',100],['pro','Business takes off',10,'logic',25],['pro','Build something of my own',8,'gut',100],['con','No steady income at first',9,'logic',100],['con','Long hours early on',6,'logic',100],['con','Lose my savings',9,'logic',25]]},
+ {n:'Big purchase',d:'Car, gear, upgrade',t:'Make the big purchase?',i:[['pro','Solves a real daily problem',7,'logic',100],['pro','Lasts for years',6,'logic',75],['pro','I want it',4,'gut',100],['con','Delays savings goal',7,'logic',100],['con','Cheaper option is good enough',5,'logic',50]]},
+ {n:'Blank',d:'Start from zero',t:'New decision',i:[]}
+];
+const MTPL=[
+ {n:'Which job offer?',d:'Two or more offers on the table',t:'Which job offer should I take?',o:['Offer A — startup','Offer B — corporate'],c:[['Salary',8],['Growth',9],['Stability',6],['Commute',5],['Team',7]],s:[[6,9,4,7,8],[8,6,9,5,6]]},
+ {n:'Where to live?',d:'Apartments, houses or staying put',t:'Where should I live?',o:['City flat','Suburb house','Stay put'],c:[['Price',9],['Space',7],['Commute',8],['Neighbourhood',6]],s:[[5,4,9,8],[7,9,5,6],[8,5,7,6]]},
+ {n:'Blank comparison',d:'Your own options and criteria',t:'Which option is best?',o:['Option A','Option B'],c:[],s:[]}
+];
+const HELP=[
+ ['Pros & cons or compare options','Pros & cons answers a yes/no question: should I do this? Compare options picks the best of several choices: which job, which house, which car. Pick the type when you press + New decision.'],
+ ['Compare options (matrix)','List your options across the top and what matters down the side. Give each criterion an importance from 1 to 10, then score every option 1 to 10 on it. Each option gets a score out of 100: its points as a share of the best possible. The highest score wins.'],
+ ['What would flip it','Verdict tests every small change to every factor and shows the smallest ones that would change the verdict, plus how big a new pro or con would have to be. One small step away means the decision is Fragile; three or more means Firm.'],
+ ['Best and worst case','Worst case: every uncertain pro fails and every uncertain con happens. Best case: the opposite. If even the worst case is a GO, it is a safe bet. If the range crosses from NO-GO to GO, the outcome depends on luck.'],
+ ['Long shots','Any factor with impact 7+ but a chance of 25% or less is flagged as a long shot. It may not carry many points, but it is the thing that could change everything.'],
+ ['Gut check','Questions under each decision that cut through overthinking. Answer them, then turn any answer into a pro or con with one tap. Add, edit or delete questions in Settings.'],
+ ['Head vs gut','Tap HEAD/GUT on a factor to mark it as logic or feeling. The scoreboard checks your head and gut separately and warns you when they disagree.'],
+ ['Rigor score','A second grade, out of 5, for how well you have thought it through. Missing steps are listed under it.'],
+ ['Commit and journal','When you decide, commit. Verdict records the grade at that moment. Later, log whether it was the right call.'],
+ ['Journal insights','Once you have logged outcomes, Ranks & journal shows how often each grade turned out right, whether following the grade beats going against it, and whether your head or your gut has the better record.'],
+ ['Compare and ranks','Compare puts up to 3 decisions side by side. Ranks puts every pros & cons decision on one leaderboard.'],
+ ['Quick add and gestures','Press Enter to add a factor and type the next one straight away; impact and chance stay as you last set them. On a phone, swipe a factor left to delete it or right to switch head/gut.'],
+ ['Coin flip','When the verdict is too close, flip a coin. Notice if you hoped for the other side — that is your answer.'],
+ ['Sync and backup','Inside Claude, decisions save to your account. Anywhere else, they save in that browser. Settings has a sync code to carry them to another device, and file backup.']
+];
+function mk(t,items=[],x={}){const n=Date.now();return {id:uid(),mode:'pc',title:t,desc:'',tags:[],deadline:'',notes:'',status:'open',outcome:'',archived:false,created:n,updated:n,answers:{},items:items.map(([side,text,w,kind,p=100])=>({id:uid(),side,text,w,kind,p})),...x}}
+function mkMx(t,o=[],c=[],s=[]){const l=mk(t,[],{mode:'mx'});l.opts=o.map(name=>({id:uid(),name}));l.crit=c.map(([name,w])=>({id:uid(),name,w}));l.cells={};s.forEach((row,oi)=>row.forEach((v,ci)=>{if(l.opts[oi]&&l.crit[ci])l.cells[l.opts[oi].id+'|'+l.crit[ci].id]=v}));return l}
+
+try{const r=JSON.parse(localStorage.getItem(LS)||'null');if(r&&Array.isArray(r.lists))S.lists=r.lists}catch(e){}
+if(!S.lists.length)S.lists=[mk('Take the senior role at the new company?',[['pro','Title jump to senior lead',8,'logic',100],['pro','18% higher salary',7,'logic',100],['pro','Path to partner within 3 years',10,'logic',25],['pro','Feels like the right moment',4,'gut',100],['con','Walk away from this year’s bonus',6,'logic',100],['con','Clash with the new manager',6,'gut',50],['con','40 min longer commute',3,'logic',100]],{sample:true,desc:'Offer expires Friday. Current team is solid, but growth has stalled.'})];
+S.cur=S.lists[0].id;
+
+const cur=()=>S.lists.find(l=>l.id===S.cur);
+const isMx=l=>l&&l.mode==='mx';
+const pr=i=>{const p=+i.p;if(p===0)return 0;return CH.some(c=>c[0]===p)?p:100};
+const chName=p=>(CH.find(c=>c[0]===+p)||CH[0])[1];
+const pts=i=>(+i.w||0)*pr(i)/100;
+const f1=x=>String(Math.round(x*100)/100);
+const known=()=>{try{return new Set(JSON.parse(localStorage.getItem(LK)||'[]'))}catch(e){return new Set()}};
+function addKnown(ids){try{const k=known();ids.forEach(i=>k.add(i));localStorage.setItem(LK,JSON.stringify([...k]))}catch(e){}}
+function local(){try{localStorage.setItem(LS,JSON.stringify({lists:S.lists.filter(l=>!l.sample)}))}catch(e){}}
+const savePrefs=()=>{try{localStorage.setItem(LP,JSON.stringify(P))}catch(e){}};
+const tm={},busy={};
+function push(l){if(!col||!synced||l.sample)return;clearTimeout(tm[l.id]);tm[l.id]=setTimeout(()=>write(l.id),700)}
+async function write(id){
+  if(busy[id]){busy[id]=2;return}busy[id]=1;
+  try{const l=S.lists.find(x=>x.id===id);if(l){await col.doc(id).set(JSON.parse(JSON.stringify(l)));addKnown([id])}else await col.doc(id).delete();sync('Synced to your account')}
+  catch(e){sync(e&&e.code==='quota_exceeded'?'Storage full — delete old decisions':'Saved on this device only')}
+  const again=busy[id]===2;busy[id]=0;if(again)write(id);
+}
+function save(l){if(!l)return;delete l.sample;l.updated=Date.now();local();push(l)}
+function snap(){S.undo.push(JSON.stringify(S.lists));if(S.undo.length>40)S.undo.shift()}
+function act(fn){snap();fn();save(cur())}
+function sync(t){syncMsg=t;$('#sync').textContent=t;const e=$('#syncst');if(e){e.textContent=t;e.className='pill'+(t.startsWith('Synced')?' ok':'')}}
+function toast(t,undo){const e=$('#toast');e.innerHTML=esc(t)+(undo?' <button data-a="undo">Undo</button>':'');e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),undo?4500:2600)}
+
+// ---------- scoring: pros & cons
+function core(items){
+  let Pp=0,C=0;for(const i of items){const w=pts(i);if(i.side==='pro')Pp+=w;else C+=w}
+  const band=+P.band||5,go=50+band,no=50-band,T=Pp+C,s=T?Math.round(Pp/T*100):50;
+  return {P:Pp,C,T,s,go,no,band,v:!T?'No data':s>=go?'GO':s<=no?'NO-GO':'Too close'};
+}
+function grade(l){
+  const c=core(l.items),{s,T,go,no,band}=c;
+  const g=!T?'–':s>=80?'A+':s>=70?'A':s>=Math.max(62,go+1)?'B':s>=go?'C':s>no?'D':'F';
+  const cls=!T||c.v==='Too close'?'mid':s>50?'pro':'con';
+  const d=Math.abs(s-50),str=d>=20?'Decisive':d>=12?'Strong':d>=band?'Lean':'Split';
+  let hp=0,hc=0,gp=0,gc=0;for(const i of l.items){const w=pts(i);if(i.side==='pro'){i.kind==='gut'?gp+=w:hp+=w}else{i.kind==='gut'?gc+=w:hc+=w}}
+  const pros=l.items.filter(i=>i.side==='pro'),cons=l.items.filter(i=>i.side==='con'),ws=l.items.map(i=>+i.w);
+  const rig=[[l.items.length>=6,'List at least 6 factors'],[pros.length>=2&&cons.length>=2,'Argue both sides — 2+ pros and 2+ cons'],[ws.length>1&&Math.max(...ws)-Math.min(...ws)>=4,'Spread your impacts — not everything matters equally'],[l.items.some(i=>i.kind==='gut')&&l.items.some(i=>i.kind!=='gut'),'Mix head and gut factors'],[!!(l.deadline||(l.notes||'').trim()),'Set a deadline or write notes']];
+  const hn=hp+hc?(hp-hc)/(hp+hc):null,gn=gp+gc?(gp-gc)/(gp+gc):null;
+  const longs=l.items.filter(i=>+i.w>=7&&pr(i)<=25).sort((a,b)=>b.w-a.w);
+  const unc=l.items.some(i=>pr(i)<100);
+  const best=core(l.items.map(i=>pr(i)<100?{...i,p:i.side==='pro'?100:0}:i)).s,worst=core(l.items.map(i=>pr(i)<100?{...i,p:i.side==='pro'?0:100}:i)).s;
+  return {...c,g,cls,str,rig,hn,gn,pros,cons,b:band/50,longs,unc,best,worst};
+}
+function flipPc(l,g){
+  if(!g.T)return null;const its=l.items,out=[];
+  its.forEach((it,ix)=>{const best={};
+    const t=(mod,cost,txt)=>{const c=core(its.map((x,j)=>j===ix?{...x,...mod}:x));if(c.T&&c.v!==g.v&&(!best[c.v]||best[c.v].cost>cost))best[c.v]={cost,txt,v:c.v,ix,pts:pts(it)}};
+    for(let w=1;w<=10;w++)if(w!==+it.w)t({w},Math.abs(w-it.w),`“${it.text}” impact ${it.w} → ${w}`);
+    const ci=Math.max(0,CH.findIndex(c=>c[0]===pr(it)));CH.forEach((c,k)=>{if(k!==ci)t({p:c[0]},Math.abs(k-ci),`“${it.text}” chance ${CH[ci][1]} → ${c[1]}`)});
+    out.push(...Object.values(best))});
+  out.sort((a,b)=>a.cost-b.cost||b.pts-a.pts);
+  const seen=new Set(),top=[];for(const o of out){if(seen.has(o.ix))continue;seen.add(o.ix);top.push(o);if(top.length===3)break}
+  const nf=[];for(const side of g.v==='GO'?['con']:g.v==='NO-GO'?['pro']:['pro','con']){for(let x=.5;x<=300;x+=.5){const c=core([...its,{side,w:x,p:100}]);if(c.v!==g.v){nf.push({txt:x<=10?`A new certain ${side} with impact ${Math.ceil(x)}`:`New ${side}s worth ${Math.ceil(x)}+ points`,v:c.v});break}}}
+  const min=top.length?top[0].cost:99;
+  return {top,nf,fr:min<=1?'Fragile':min<=3?'Moderate':'Firm'};
+}
+
+// ---------- scoring: matrix
+const cv=(cells,o,c)=>{const v=cells&&+cells[o+'|'+c];return v>=1&&v<=10?v:5};
+function mxRes(opts,crit,cells){
+  const W=crit.reduce((a,c)=>a+(+c.w||0),0);
+  return opts.map(o=>{let r=0;for(const c of crit)r+=(+c.w||0)*cv(cells,o.id,c.id);return {o,raw:r,pct:W?Math.round(r/(W*10)*100):0}}).sort((a,b)=>b.raw-a.raw);
+}
+const leader=res=>res.length===1?res[0].o.id:res.length>1&&res[0].raw>res[1].raw?res[0].o.id:null;
+function gradeMx(l){
+  const opts=l.opts||[],crit=l.crit||[],res=mxRes(opts,crit,l.cells),ok=opts.length&&crit.length;
+  const win=res[0],margin=res.length>1?win.pct-res[1].pct:100,lead=leader(res);
+  const g=!ok?'–':win.pct>=85?'A+':win.pct>=75?'A':win.pct>=65?'B':win.pct>=55?'C':win.pct>=45?'D':'F';
+  const tie=ok&&!lead;
+  const label=!ok?'Add options and criteria':tie?'Dead heat':margin>=10?'Clear winner':margin>=3?'Narrow lead':'Photo finish';
+  const ws=crit.map(c=>+c.w),all=opts.length&&crit.length&&opts.every(o=>crit.every(c=>l.cells&&l.cells[o.id+'|'+c.id]));
+  const rig=[[opts.length>=2,'Add at least 2 options'],[crit.length>=3,'Use at least 3 criteria'],[!!all,'Score every option on every criterion'],[ws.length>1&&Math.max(...ws)-Math.min(...ws)>=3,'Vary how important each criterion is'],[!!(l.deadline||(l.notes||'').trim()),'Set a deadline or write notes']];
+  return {ok,res,win,margin,lead,g,tie,label,rig,cls:!ok||tie||margin<3?'mid':'gld',v:!ok?'No data':tie?'Dead heat':win.o.name};
+}
+function flipMx(l,m){
+  if(!m.ok||(l.opts||[]).length<2)return null;const {opts,crit,cells}=l,L=m.lead,out=[];
+  const nm=id=>(opts.find(o=>o.id===id)||{}).name||'';
+  crit.forEach((c,ci)=>{for(let w=1;w<=10;w++){if(w===+c.w)continue;const nl=leader(mxRes(opts,crit.map((x,j)=>j===ci?{...x,w}:x),cells));if(nl&&nl!==L)out.push({cost:Math.abs(w-c.w),k:'c'+ci,txt:`“${c.name}” importance ${c.w} → ${w}`,res:`${nm(nl)} takes the lead`})}});
+  opts.forEach(o=>crit.forEach(c=>{const cur=cv(cells,o.id,c.id);for(let v=1;v<=10;v++){if(v===cur)continue;const nl=leader(mxRes(opts,crit,{...cells,[o.id+'|'+c.id]:v}));if(nl&&nl!==L)out.push({cost:Math.abs(v-cur),k:o.id+c.id,txt:`${o.name} scores ${v} on “${c.name}” (now ${cur})`,res:`${nm(nl)} takes the lead`})}}));
+  out.sort((a,b)=>a.cost-b.cost);const seen=new Set(),top=[];for(const o of out){if(seen.has(o.k))continue;seen.add(o.k);top.push(o);if(top.length===3)break}
+  const min=top.length?top[0].cost:99;return {top,fr:min<=1?'Fragile':min<=3?'Moderate':'Firm'};
+}
+function sum(l){if(isMx(l)){const m=gradeMx(l);return {g:m.g,cls:m.cls,sub:m.ok?(m.tie?'Dead heat':'Leads: '+m.win.o.name):'Empty',s:m.ok?m.win.pct:null,v:m.v}}const g=grade(l);return {g:g.g,cls:g.cls,sub:g.T?'Score '+g.s:'Empty',s:g.T?g.s:null,v:g.v}}
+
+function due(l){
+  if(!l.deadline)return null;const [y,m,d]=l.deadline.split('-').map(Number);const t=new Date();t.setHours(0,0,0,0);
+  const n=Math.round((new Date(y,m-1,d)-t)/864e5);
+  return n<0?{t:`Overdue ${-n}d`,late:1}:n===0?{t:'Due today',late:1}:{t:`${n}d left`};
+}
+function vis(){
+  const q=S.q.toLowerCase();
+  return S.lists.filter(l=>{
+    const f=S.filter==='all'||(S.filter==='arch'?l.archived:!l.archived&&(S.filter==='open'?l.status==='open':l.status!=='open'));
+    return f&&(!q||(l.title+' '+(l.tags||[]).join(' ')).toLowerCase().includes(q));
+  }).sort((a,b)=>b.updated-a.updated);
+}
+function renderSide(){
+  const v=vis();
+  $('#side').innerHTML=v.length?v.map(l=>{const g=sum(l),d=due(l);return `<button class="li ${g.cls}" data-open="${esc(l.id)}" aria-current="${l.id===S.cur&&S.view==='decide'}"><span class="gb">${esc(g.g)}</span><span><b>${esc(l.title||'Untitled')}</b><small>${isMx(l)?'Options · ':''}${esc(g.sub)}${l.status!=='open'?' · committed':''}${d?' · '+esc(d.t):''}${l.sample?' · sample':''}</small></span></button>`}).join(''):'<p class="mu">Nothing here.</p>';
+}
+
+// ---------- scoreboards
+function flipHTML(f,cur){
+  if(!f)return '';
+  const cls=f.fr==='Fragile'?'f':f.fr==='Moderate'?'m':'';
+  return `<div class="sub"><h3>What would flip it<em class="${cls}">${f.fr}</em></h3>${f.top.length?`<ul class="fl">${f.top.map(x=>`<li>${esc(x.txt)} → <b>${esc(x.res||x.v)}</b></li>`).join('')}</ul>`:'<p class="tips" style="padding:0">No single change to one factor flips it.</p>'}${(f.nf||[]).length?`<p class="tips" style="padding:0;margin-top:6px">${f.nf.map(n=>`${esc(n.txt)} → <b>${esc(n.v)}</b>`).join('<br>')}</p>`:''}</div>`;
+}
+function callHTML(l,opts){
+  const a=opts?opts.map(o=>`<button class="b" data-pick="${esc(o.id)}" aria-pressed="${l.status==='go'&&l.pick===o.id}">Pick ${esc(o.name)}</button>`).join('')+`<button class="b" data-st="nogo" aria-pressed="${l.status==='nogo'}">None of them</button>`:`<button class="b" data-st="go" aria-pressed="${l.status==='go'}">Commit: GO</button><button class="b" data-st="nogo" aria-pressed="${l.status==='nogo'}">Commit: NO-GO</button>`;
+  return `<div class="sub"><h3>Your call</h3><div class="jr">${a}${l.status!=='open'?`<button class="b" data-st="open">Reopen</button>`:''}</div>
+   ${l.status!=='open'?`<h3 style="margin-top:14px">How did it turn out?</h3><div class="jr"><button class="b" data-oc="right" aria-pressed="${l.outcome==='right'}">Right call</button><button class="b" data-oc="wrong" aria-pressed="${l.outcome==='wrong'}">Wrong call</button><button class="b" data-oc="" aria-pressed="${!l.outcome}">Too early</button></div>`:''}</div>`;
+}
+function rigHTML(rig){const rs=rig.filter(r=>r[0]).length;return `<div class="sub"><h3>Rigor ${rs}/5</h3><div class="pips">${rig.map(r=>`<i class="${r[0]?'on':''}"></i>`).join('')}</div>${rs<5?`<ul class="tips">${rig.filter(r=>!r[0]).map(r=>`<li>${r[1]}</li>`).join('')}</ul>`:''}</div>`}
+function scorePc(l){
+  const g=grade(l),pw=g.T?g.P/g.T*100:50;
+  const hg=(lab,n)=>{if(n===null)return `<div class="hg"><span>${lab}</span><div class="tr"></div><span class="mu">–</span></div>`;const c=n>=g.b?'pro':n<=-g.b?'con':'mid',w=Math.abs(n)*50;return `<div class="hg ${c}"><span>${lab}</span><div class="tr"><i style="${n>=0?'left:50%':'right:50%'};width:${w}%"></i></div><span>${n>=g.b?'GO':n<=-g.b?'NO':'≈'}</span></div>`};
+  const clash=g.hn!==null&&g.gn!==null&&((g.hn>=g.b&&g.gn<=-g.b)||(g.hn<=-g.b&&g.gn>=g.b));
+  const tp=[...g.pros].sort((a,b)=>pts(b)-pts(a))[0],tc=[...g.cons].sort((a,b)=>pts(b)-pts(a))[0];
+  const rt=!g.unc?'':g.worst>=g.go?'Even if everything goes wrong, it is still a GO. Safe bet.':g.best<=g.no?'Even if everything goes right, it is still a NO-GO.':g.worst<=g.no&&g.best>=g.go?'Swing decision: luck decides whether this is a GO or a NO-GO.':g.best>=g.go?'Could become a strong GO if the uncertain factors break your way.':'Could slide to a NO-GO if the uncertain factors go against you.';
+  return `<div class="score plate ${g.cls}">
+   <div class="gr"><div class="gl">${esc(g.g)}</div><div><div class="vd">${esc(g.v)}</div><div class="sc">${g.T?`${g.str} · score ${g.s}/100`:'Add pros and cons to get graded'}</div></div></div>
+   <div class="bal" aria-label="Pros ${f1(g.P)} points against cons ${f1(g.C)} points"><i data-k="${l.id}:p" style="width:${pw}%;background:var(--pro)"></i><i data-k="${l.id}:c" style="width:${100-pw}%;background:var(--con)"></i></div>
+   <div class="bl"><span>Pros ${f1(g.P)} pts</span><span>Cons ${f1(g.C)} pts</span></div>
+   <button class="how" data-a="help">How points work</button>
+   ${g.v==='Too close'&&g.T?'<button class="b pri flip" data-a="flip">Too close — flip a coin</button>':''}
+   ${g.T?flipHTML(flipPc(l,g)):''}
+   ${g.T&&g.unc?`<div class="sub"><h3>Best and worst case</h3><div class="rg" aria-label="Worst ${g.worst}, expected ${g.s}, best ${g.best}"><i class="z" style="left:${g.no}%;width:${g.go-g.no}%"></i><i class="band" style="left:${g.worst}%;width:${Math.max(1,g.best-g.worst)}%"></i><i class="mk" style="left:${g.s}%"></i></div><div class="bl"><span>Worst ${g.worst}</span><span>Expected ${g.s}</span><span>Best ${g.best}</span></div><p class="tips" style="padding:0;margin-top:6px">${rt}</p></div>`:''}
+   ${tp||tc?`<div class="sub"><h3>Biggest factors</h3>${tp?`<div>▲ ${esc(tp.text)} <b>(${f1(pts(tp))} pts)</b></div>`:''}${tc?`<div>▼ ${esc(tc.text)} <b>(${f1(pts(tc))} pts)</b></div>`:''}</div>`:''}
+   ${g.longs.length?`<div class="sub"><h3>Long shots — big if they happen</h3>${g.longs.slice(0,3).map(i=>`<div>${i.side==='pro'?'▲':'▼'} ${esc(i.text)} <span class="mu">· impact ${+i.w}, ${pr(i)}% chance</span></div>`).join('')}</div>`:''}
+   <div class="sub"><h3>Head vs gut</h3>${hg('Head',g.hn)}${hg('Gut',g.gn)}${clash?'<p class="tips" style="padding:0">Your head and gut disagree. Decide which one you trust here.</p>':''}</div>
+   ${rigHTML(g.rig)}${callHTML(l)}
+  </div>`;
+}
+function scoreMx(l){
+  const m=gradeMx(l);
+  return `<div class="score plate ${m.cls}">
+   <div class="gr"><div class="gl">${esc(m.g)}</div><div><div class="vd ${m.ok&&m.v.length>14?'sm':''}">${esc(m.v)}</div><div class="sc">${m.ok?`${esc(m.label)} · ${m.win.pct}/100${m.res.length>1?` · leads by ${m.margin}`:''}`:'Add options and criteria to get a winner'}</div></div></div>
+   ${m.ok?`<div style="margin-top:16px">${m.res.map((r,k)=>`<div class="orow ${k===0&&!m.tie?'gld':'mid'}"><span>${esc(r.o.name)}</span><div class="ob"><i data-k="${l.id}:o:${r.o.id}" style="width:${r.pct}%"></i></div><b>${r.pct}</b></div>`).join('')}</div>`:''}
+   <button class="how" data-a="help">How scoring works</button>
+   ${m.ok&&m.tie?'<button class="b pri flip" data-a="flip">Dead heat — flip a coin</button>':''}
+   ${flipHTML(flipMx(l,m))}
+   ${rigHTML(m.rig)}${callHTML(l,l.opts||[])}
+  </div>`;
+}
+function anim(l){
+  const root=$('#score');if(!root)return;
+  for(const e of root.querySelectorAll('[data-k]')){const k=e.dataset.k,nw=e.style.width,old=S.pw[k];if(old!=null&&old!==nw){e.style.transition='none';e.style.width=old;void e.offsetWidth;e.style.transition='';e.style.width=nw}S.pw[k]=nw}
+  const gl=root.querySelector('.gl'),key=l.id+':'+gl.textContent;
+  if(S.pg&&S.pg.split(':')[0]===l.id&&S.pg!==key){gl.classList.remove('pop');void gl.offsetWidth;gl.classList.add('pop')}S.pg=key;
+}
+
+// ---------- views
+const pct=w=>((+w-1)/9*100).toFixed(1)+'%';
+const chOpts=sel=>CH.map(([v,n])=>`<option value="${v}" ${v===+sel?'selected':''}>${n} · ${v}%</option>`).join('');
+function itemHTML(i,fresh){return `<div class="it${fresh?' new':''}" data-id="${esc(i.id)}"><input class="itx" value="${esc(i.text)}" aria-label="Factor"><button class="del" data-a="del" aria-label="Delete">×</button>
+ <div class="ir"><small>Impact</small><input type="range" min="1" max="10" value="${+i.w}" style="--p:${pct(i.w)}" aria-label="Impact"><span class="wv">${+i.w}</span></div>
+ <div class="ir2"><small>Chance</small><select class="chs" aria-label="Chance it happens">${chOpts(pr(i))}</select><button class="kd ${i.kind==='gut'?'gut':''}" data-a="kind" title="Head = logic, Gut = feeling">${i.kind==='gut'?'GUT':'HEAD'}</button><span class="pts"><small>=</small>${f1(pts(i))} pts</span></div></div>`}
+function colHTML(l,side){
+  let its=l.items.filter(i=>i.side===side);if(P.sort==='w')its=[...its].sort((a,b)=>pts(b)-pts(a)||b.w-a.w);
+  const tot=its.reduce((s,i)=>s+pts(i),0),last=P.last[side]||{},dw=last.w||P.dw,dp=last.p||P.dp;
+  return `<div class="col plate ${side}"><div class="ch"><h2>${side==='pro'?'Pros':'Cons'}</h2><span data-tot="${side}">${f1(tot)} pts</span></div>
+  <form class="add" data-side="${side}"><input name="t" placeholder="Add a ${side}, press Enter" aria-label="New ${side}" autocomplete="off" enterkeyhint="done"><select name="w" aria-label="Impact" title="Impact">${[...Array(10)].map((_,k)=>`<option value="${k+1}" ${k+1===+dw?'selected':''}>${k+1}</option>`).join('')}</select><select name="p" aria-label="Chance" title="Chance it happens">${CH.map(([v,n])=>`<option value="${v}" ${v===+dp?'selected':''}>${n}</option>`).join('')}</select><button class="b">Add</button></form>
+  <div class="items">${its.map(i=>itemHTML(i,i.id===S.fresh)).join('')||`<p class="empty">No ${side}s yet. What ${side==='pro'?'pulls you toward it':'holds you back'}?</p>`}</div></div>`;
+}
+function headHTML(l){
+  const d=due(l);
+  return `<div><div class="kind">${isMx(l)?'Compare options':'Pros &amp; cons'}</div>
+    <textarea class="title" id="title" rows="1" aria-label="Decision">${esc(l.title)}</textarea>
+    ${l.sample?'<div class="sample">Sample decision — edit it, or start your own with + New decision.</div>':''}
+    <textarea id="desc" placeholder="Context: what's at stake, what's the deadline, who's affected?">${esc(l.desc)}</textarea>
+    <div class="meta"><label>Deadline <input type="date" id="dead" value="${esc(l.deadline)}"></label>${d?`<span class="due ${d.late?'late':''}">${esc(d.t)}</span>`:''}<label>Tags <input id="tags" value="${esc((l.tags||[]).join(', '))}" placeholder="career, money"></label></div>
+    <div class="acts"><button class="b" data-a="copy">Copy summary</button>${dl?'<button class="b" data-a="dlmd">Download</button>':''}<button class="b" data-a="dup">Duplicate</button><button class="b" data-a="arch">${l.archived?'Unarchive':'Archive'}</button><button class="b dng ${S.arm?'arm':''}" data-a="rm">${S.arm?'Confirm delete':'Delete'}</button></div>
+  </div>`;
+}
+function gcHTML(l){
+  const a=l.answers||{},qs=P.qs,n=qs.filter(q=>(a[q.id]||'').trim()).length;
+  return `<details class="gc plate" id="gcd" ${S.gc?'open':''}><summary><h2>Gut check</h2><span>${n}/${qs.length} answered · ${S.gc?'hide':'open'}</span></summary>
+  <p class="mu" style="margin:4px 0 8px">Answer honestly.${isMx(l)?'':' Turn any answer into a pro or con with one tap.'} Edit the questions in Settings.</p>
+  ${qs.map(q=>`<div class="q" data-q="${esc(q.id)}"><label for="qa-${esc(q.id)}">${esc(q.t)}</label><textarea class="qa" id="qa-${esc(q.id)}">${esc(a[q.id]||'')}</textarea>${isMx(l)?'':'<div class="row"><button class="b sm" data-a="q2pro">+ Add as pro</button><button class="b sm" data-a="q2con">+ Add as con</button></div>'}</div>`).join('')||'<p class="mu">No questions. Add some in Settings.</p>'}
+  </details>`;
+}
+function decide(){
+  const l=cur();if(!l)return `<div class="vh"><h1>No decision selected</h1></div><button class="b pri" data-a="new">+ New decision</button>`;
+  if(isMx(l))return decideMx(l);
+  return `<section class="top">${headHTML(l)}<div id="score">${scorePc(l)}</div></section>
+  <section class="cols">${colHTML(l,'pro')}${colHTML(l,'con')}</section>
+  <p class="hint" style="margin-top:10px">Tip: on a phone, swipe a factor left to delete it, right to switch head/gut.</p>
+  ${gcHTML(l)}
+  <section class="low"><h3>Notes</h3><textarea id="notes" placeholder="What would make you change your mind? What did you learn?">${esc(l.notes)}</textarea></section>`;
+}
+function decideMx(l){
+  const o=l.opts||[],c=l.crit||[],m=gradeMx(l),pc=Object.fromEntries(m.res.map(r=>[r.o.id,r.pct]));
+  const sel=(cls,val,attrs)=>`<select class="${cls}" ${attrs}>${[...Array(10)].map((_,k)=>`<option ${k+1===+val?'selected':''}>${k+1}</option>`).join('')}</select>`;
+  return `<section class="top">${headHTML(l)}<div id="score">${scoreMx(l)}</div></section>
+  <section class="mxw plate"><div class="vh" style="margin:0"><h2>Options × criteria</h2><button class="b pri" data-a="addopt">+ Option</button></div>
+   <p class="mu" style="margin:6px 0 0">Score each option 1 (poor) to 10 (excellent) on each criterion. Importance sets how much that criterion counts.</p>
+   <div class="scroll"><table class="mt"><thead><tr><th>Criterion</th><th>Importance</th>${o.map(x=>`<th><div class="ohd"><input class="on" data-o="${esc(x.id)}" value="${esc(x.name)}" aria-label="Option name"><button class="x" data-a="delopt" data-o="${esc(x.id)}" aria-label="Remove option">×</button></div></th>`).join('')}<th></th></tr></thead>
+   <tbody>${c.map(k=>`<tr><td><input class="cn" data-c="${esc(k.id)}" value="${esc(k.name)}" aria-label="Criterion name"></td><td>${sel('cw',k.w,`data-c="${esc(k.id)}" aria-label="Importance of ${esc(k.name)}"`)}</td>${o.map(x=>`<td>${sel('cell',cv(l.cells,x.id,k.id),`data-o="${esc(x.id)}" data-c="${esc(k.id)}" aria-label="${esc(x.name)} on ${esc(k.name)}"`)}</td>`).join('')}<td><button class="x" data-a="delcrit" data-c="${esc(k.id)}" aria-label="Remove criterion">×</button></td></tr>`).join('')||`<tr><td colspan="${o.length+3}" class="mu">No criteria yet. Add what matters below — price, quality, time, people.</td></tr>`}
+   ${c.length?`<tr class="tot"><td colspan="2">Score</td>${o.map(x=>`<td>${pc[x.id]??0}</td>`).join('')}<td></td></tr>`:''}</tbody></table></div>
+   <form class="addc"><input name="n" placeholder="Add a criterion, press Enter" aria-label="New criterion" autocomplete="off" enterkeyhint="done"><select name="w" aria-label="Importance">${[...Array(10)].map((_,k)=>`<option ${k===6?'selected':''}>${k+1}</option>`).join('')}</select><button class="b pri">Add</button></form>
+  </section>
+  ${gcHTML(l)}
+  <section class="low"><h3>Notes</h3><textarea id="notes" placeholder="What would make you change your mind? What did you learn?">${esc(l.notes)}</textarea></section>`;
+}
+function compare(){
+  const open=S.lists.filter(l=>!l.archived);
+  S.cmp=S.cmp.filter(id=>open.some(l=>l.id===id));
+  if(!S.cmp.length)S.cmp=open.slice().sort((a,b)=>b.updated-a.updated).slice(0,2).map(l=>l.id);
+  const sel=S.cmp.map(id=>S.lists.find(l=>l.id===id)).filter(Boolean);
+  const top=a=>[...a].sort((x,y)=>pts(y)-pts(x)).slice(0,3);
+  const pcs=sel.filter(l=>!isMx(l));let verdict='';
+  if(pcs.length>1){const r=[...pcs].sort((a,c)=>grade(c).s-grade(a).s),b=r[0];verdict=grade(b).s===grade(r[1]).s?`<section class="blk"><h2>Dead heat</h2><p class="mu">The top decisions score the same. Sharpen the impacts or add factors.</p></section>`:`<section class="blk"><h2>Strongest case: ${esc(b.title)}</h2><p class="mu">Highest score among the selected pros &amp; cons decisions.</p></section>`}
+  return `<div class="vh"><h1>Side by side</h1><span class="mu">Pick up to 3 decisions</span></div>
+  <div class="chips">${open.map(l=>`<button data-cmp="${esc(l.id)}" aria-pressed="${S.cmp.includes(l.id)}">${esc(l.title||'Untitled')}</button>`).join('')}</div>
+  <div class="cg">${sel.map(l=>{
+    if(isMx(l)){const m=gradeMx(l);return `<div class="cc plate ${m.cls}"><div class="gl">${esc(m.g)}</div><h3>${esc(l.title)}</h3><b class="os">${esc(m.v)}</b> <span class="mu">· ${esc(m.label)}</span>${m.res.map(r=>`<div class="orow mid"><span>${esc(r.o.name)}</span><div class="ob"><i style="width:${r.pct}%"></i></div><b>${r.pct}</b></div>`).join('')}<button class="b" data-open="${esc(l.id)}">Open</button></div>`}
+    const g=grade(l);return `<div class="cc plate ${g.cls}"><div class="gl">${esc(g.g)}</div><h3>${esc(l.title)}</h3><b class="os">${esc(g.v)}</b> <span class="mu">· ${g.T?g.s+'/100':'empty'}${g.unc&&g.T?` · range ${g.worst}–${g.best}`:''}</span><div class="bal" style="height:12px;margin:10px 0"><i style="width:${g.T?g.P/g.T*100:50}%;background:var(--pro)"></i><i style="width:${g.T?g.C/g.T*100:50}%;background:var(--con)"></i></div><h4 style="color:var(--pro)">Top pros · ${f1(g.P)} pts</h4><ul>${top(g.pros).map(i=>`<li>${esc(i.text)} (${f1(pts(i))})</li>`).join('')||'<li class="mu">none</li>'}</ul><h4 style="color:var(--con)">Top cons · ${f1(g.C)} pts</h4><ul>${top(g.cons).map(i=>`<li>${esc(i.text)} (${f1(pts(i))})</li>`).join('')||'<li class="mu">none</li>'}</ul><button class="b" data-open="${esc(l.id)}">Open</button></div>`}).join('')}</div>${verdict}`;
+}
+const callName=l=>isMx(l)?(l.status==='go'?'Picked '+(((l.opts||[]).find(o=>o.id===l.pick)||{}).name||'?'):'None'):(l.status==='go'?'GO':'NO-GO');
+function insights(com){
+  const rated=com.filter(l=>l.outcome);
+  if(!rated.length)return '<p class="mu">Commit to some decisions and log how they turned out. Once you have outcomes, this shows which grades you can trust, and whether your head or gut has the better record.</p>';
+  const R=a=>a.length?Math.round(a.filter(l=>l.outcome==='right').length/a.length*100):null;
+  const gOf=l=>(l.cm&&l.cm.g)||sum(l).g;
+  const bands=[['A+ / A',['A+','A']],['B',['B']],['C',['C']],['D',['D']],['F',['F']]].map(([n,gs])=>{const a=rated.filter(l=>gs.includes(gOf(l)));return {n,a,r:R(a)}}).filter(b=>b.a.length);
+  const vOf=l=>(l.cm&&l.cm.v)||sum(l).v,wOf=l=>(l.cm&&l.cm.win)||(isMx(l)?gradeMx(l).lead:null);
+  const fol=rated.filter(l=>isMx(l)?(l.status==='go'&&l.pick===wOf(l)):((l.status==='go'&&vOf(l)==='GO')||(l.status==='nogo'&&vOf(l)==='NO-GO')));
+  const ag=rated.filter(l=>isMx(l)?(l.status==='go'&&wOf(l)&&l.pick!==wOf(l)):((l.status==='go'&&vOf(l)==='NO-GO')||(l.status==='nogo'&&vOf(l)==='GO')));
+  const cl=rated.filter(l=>!isMx(l)&&l.cm&&l.cm.h&&l.cm.gt&&l.cm.h!==l.cm.gt),gut=cl.filter(l=>(l.status==='go')===(l.cm.gt>0)),head=cl.filter(l=>!gut.includes(l));
+  const lines=[];
+  if(rated.length<3)lines.push(`Only ${rated.length} outcome${rated.length===1?'':'s'} logged so far — patterns get reliable after 5 or more.`);
+  const bb=bands.filter(b=>b.a.length>=2).sort((a,b)=>b.r-a.r);
+  if(bb.length>1&&bb[0].r!==bb[bb.length-1].r)lines.push(`Your ${bb[0].n}-graded calls were right ${bb[0].r}% of the time, against ${bb[bb.length-1].r}% for ${bb[bb.length-1].n}.`);
+  if(fol.length&&ag.length){const a=R(fol),b=R(ag);lines.push(a>b?`Following the grade worked better (${a}% right) than going against it (${b}%). Trust the numbers.`:a<b?`Going against the grade worked better (${b}%) than following it (${a}%). Check your impacts and chances — something is off.`:`Following and ignoring the grade worked equally well so far.`)}
+  if(gut.length&&head.length){const a=R(gut),b=R(head);lines.push(a>b?`When head and gut disagreed, your gut won more often (${a}% vs ${b}%).`:a<b?`When head and gut disagreed, your head won more often (${b}% vs ${a}%).`:'When head and gut disagreed, both did equally well.')}
+  const tile=(n,a)=>`<div class="st plate"><b>${a.length?R(a)+'%':'–'}</b><span>${n} · ${a.length} call${a.length===1?'':'s'}</span></div>`;
+  return `${lines.length?`<p class="lead">${lines.map(esc).join(' ')}</p>`:''}
+  <div class="stats">${tile('Right when following the grade',fol)}${tile('Right when going against it',ag)}${tile('Right when going with gut',gut)}${tile('Right when going with head',head)}</div>
+  <h3 style="margin:22px 0 6px;color:var(--gold2)">Right-call rate by grade at commit</h3>
+  ${bands.map(b=>`<div class="ib"><b>${b.n}</b><div class="rb"><i style="width:${b.r}%"></i></div><span>${b.r}% right · ${b.a.length} call${b.a.length===1?'':'s'}</span></div>`).join('')}`;
+}
+function ranks(){
+  const all=S.lists.filter(l=>!l.archived&&!isMx(l)&&l.items.length).map(l=>[l,grade(l)]).sort((a,b)=>b[1].s-a[1].s);
+  const com=S.lists.filter(l=>l.status!=='open'&&!l.sample),rated=com.filter(l=>l.outcome),right=rated.filter(l=>l.outcome==='right').length;
+  const avg=all.length?Math.round(all.reduce((s,x)=>s+x[1].s,0)/all.length):0;
+  return `<div class="vh"><h1>Ranks &amp; journal</h1></div>
+  <div class="stats"><div class="st plate"><b>${S.lists.filter(l=>!l.sample).length}</b><span>Decisions</span></div><div class="st plate"><b>${com.length}</b><span>Committed</span></div><div class="st plate"><b>${rated.length?Math.round(right/rated.length*100)+'%':'–'}</b><span>Hit rate (${right}/${rated.length} right)</span></div><div class="st plate"><b>${all.length?avg:'–'}</b><span>Average score</span></div></div>
+  <section class="blk"><h2>What your record says</h2>${insights(com)}</section>
+  <section class="blk"><h2>Leaderboard</h2>${all.map(([l,g],k)=>`<div class="rk ${g.cls}"><span class="n">${k+1}</span><span class="gb">${esc(g.g)}</span><div><button data-open="${esc(l.id)}">${esc(l.title)}</button> <span class="mu">· ${esc(g.v)} · ${g.s}/100</span><div class="rb"><i style="width:${g.s}%"></i></div></div></div>`).join('')||'<p class="mu">Add pros and cons to a decision to rank it.</p>'}</section>
+  <section class="blk"><h2>Decision journal</h2>${com.length?`<table class="jt"><thead><tr><th>Decision</th><th>Grade at commit</th><th>Your call</th><th>Outcome</th></tr></thead><tbody>${com.sort((a,b)=>b.updated-a.updated).map(l=>{const s=sum(l),g=(l.cm&&l.cm.g)||s.g;return `<tr><td><button data-open="${esc(l.id)}" style="font-weight:700;text-align:left">${esc(l.title)}</button></td><td class="${s.cls}"><span class="tag">${esc(g)}</span> ${l.cm&&l.cm.s!=null?l.cm.s:s.s??''}</td><td><span class="tag ${l.status==='go'?'pro':'con'}">${esc(callName(l))}</span></td><td><select data-jo="${esc(l.id)}" aria-label="Outcome"><option value="" ${!l.outcome?'selected':''}>Too early</option><option value="right" ${l.outcome==='right'?'selected':''}>Right call</option><option value="wrong" ${l.outcome==='wrong'?'selected':''}>Wrong call</option></select></td></tr>`}).join('')}</tbody></table>`:'<p class="mu">Commit to a decision and it lands here. Come back later and log whether it was the right call.</p>'}</section>`;
+}
+function settings(){
+  const n=S.lists.filter(l=>!l.sample).length;
+  const opt=(v,cur,lab)=>`<option value="${v}" ${String(v)===String(cur)?'selected':''}>${lab}</option>`;
+  return `<div class="vh"><h1>Settings</h1><button class="b pri" data-a="help">How this app works</button></div>
+  <div class="sg">
+   <section class="sp plate"><h2>Sync devices</h2>
+    <p>Status: <span id="syncst" class="pill ${syncMsg.startsWith('Synced')?'ok':''}">${esc(syncMsg)}</span></p>
+    <p>To carry your decisions and gut-check questions to another device, copy this code, open Verdict there, go to Settings and paste it under Load a code.</p>
+    <label class="os" for="mycode" style="font-size:15px">Your sync code · ${n} decision${n===1?'':'s'}</label>
+    <textarea id="mycode" readonly placeholder="${n?'Building code…':'Make a decision first — the code carries your saved decisions.'}"></textarea>
+    <div class="row"><button class="b pri" data-a="copycode" ${n?'':'disabled'}>Copy code</button><span class="mu" style="font-size:14px">The code is a snapshot. Copy a new one after changes.</span></div>
+    <label class="os" for="incode" style="font-size:15px;display:block;margin-top:18px">Load a code</label>
+    <textarea id="incode" placeholder="Paste a code that starts with VRD"></textarea>
+    <div class="row"><button class="b" data-a="loadcode">Load code</button><span class="mu" style="font-size:14px">Merges in. Newer versions of the same decision win.</span></div>
+   </section>
+   <section class="sp plate"><h2>Gut-check questions</h2>
+    <p>These appear under every decision. Edit the wording, delete what you don't use, add your own.</p>
+    <div id="qlist">${P.qs.map(q=>`<div class="qe" data-q="${esc(q.id)}"><input class="qt" value="${esc(q.t)}" aria-label="Question"><button class="b" data-a="delq" aria-label="Delete question">×</button></div>`).join('')||'<p class="mu">No questions.</p>'}</div>
+    <form class="addq row" style="display:grid;grid-template-columns:minmax(0,1fr) auto"><input name="q" placeholder="Add a question" aria-label="New question" autocomplete="off"><button class="b pri">Add</button></form>
+    <div class="row"><button class="b" data-a="resetq">Restore default questions</button></div>
+   </section>
+   <section class="sp plate"><h2>Scoring &amp; lists</h2>
+    <div class="fld"><div><b>"Too close" zone</b><small>Scores this close to 50 count as too close to call.</small></div><select id="pband" aria-label="Too close zone">${opt(2,P.band,'Tight · 48–52')}${opt(5,P.band,'Standard · 45–55')}${opt(10,P.band,'Wide · 40–60')}</select></div>
+    <div class="fld"><div><b>Default impact</b><small>Starting impact for new factors.</small></div><select id="pdw" aria-label="Default impact">${[...Array(10)].map((_,k)=>opt(k+1,P.dw,k+1)).join('')}</select></div>
+    <div class="fld"><div><b>Default chance</b><small>Starting chance for new factors.</small></div><select id="pdp" aria-label="Default chance">${CH.map(([v,nm])=>opt(v,P.dp,`${nm} · ${v}%`)).join('')}</select></div>
+    <div class="fld"><div><b>Factor order</b><small>Most points first, or in the order you added them.</small></div><select id="psort" aria-label="Factor order">${opt('w',P.sort,'Most points first')}${opt('a',P.sort,'Order added')}</select></div>
+   </section>
+   <section class="sp plate"><h2>Backup</h2>
+    <p>Save every decision to a file you keep, or restore from one.</p>
+    <div class="row">${dl?'<button class="b" data-a="backup">Back up to file</button>':''}<button class="b" data-a="import">Restore from file</button></div>
+    <div class="fld" style="margin-top:16px"><div><b>Delete all decisions</b><small>Removes every decision here${col?' and in your account':''}. Undo can bring them back during this visit.</small></div><button class="b dng ${S.arm==='all'?'arm':''}" data-a="wipe">${S.arm==='all'?'Confirm':'Delete all'}</button></div>
+   </section>
+   <section class="sp plate"><div class="about"><img src="assets/logo.jpg" alt="Verdict logo" width="150" height="152"><div><h2>Help</h2><p>Every feature, how points are counted and how the grade is worked out.</p><div class="row"><button class="b pri" data-a="help">How this app works</button><button class="b" data-a="tour">Show the tour</button></div></div></div></section>
+  </div>`;
+}
+const fit=()=>{const t=$('#title');if(t){t.style.height='auto';t.style.height=t.scrollHeight+'px'}};
+function render(){
+  if(S.arm!=='all')S.arm=false;
+  document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===S.view));
+  document.querySelectorAll('#filt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===S.filter));
+  $('#main').innerHTML=S.view==='compare'?compare():S.view==='ranks'?ranks():S.view==='settings'?settings():decide();
+  S.fresh=null;renderSide();fit();if(S.view==='settings')buildCode();
+  const l=cur();if(S.view==='decide'&&l)anim(l);
+}
+function refresh(){const l=cur();if(!l||!$('#score'))return;$('#score').innerHTML=isMx(l)?scoreMx(l):scorePc(l);anim(l);for(const s of['pro','con']){const e=document.querySelector(`[data-tot=${s}]`);if(e)e.textContent=f1(l.items.filter(i=>i.side===s).reduce((a,i)=>a+pts(i),0))+' pts'}renderSide()}
+
+// ---------- sync codes, import
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const pipe=async(u,t)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(t)).arrayBuffer());
+async function enc(o){const u=new TextEncoder().encode(JSON.stringify(o));try{if(window.CompressionStream)return 'VRD1.'+b64(await pipe(u,new CompressionStream('deflate-raw')))}catch(e){}return 'VRD0.'+b64(u)}
+async function dec(c){const m=/^VRD([01])\.([A-Za-z0-9_-]+)$/.exec(c.replace(/\s+/g,''));if(!m)throw 0;let s=m[2].replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const u=Uint8Array.from(atob(s),c=>c.charCodeAt(0));const r=m[1]==='1'?await pipe(u,new DecompressionStream('deflate-raw')):u;return JSON.parse(new TextDecoder().decode(r))}
+async function buildCode(){const ls=S.lists.filter(l=>!l.sample);const e=$('#mycode');if(!e||!ls.length)return;const c=await enc({v:3,qs:P.qs,lists:ls});S.code=c;const e2=$('#mycode');if(e2)e2.value=c}
+const okId=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{2,40}$/.test(x);
+function clean(x,keepId){
+  if(!x||typeof x.title!=='string')return null;
+  const c=mk(x.title.slice(0,200),[],{desc:String(x.desc||'').slice(0,4000),notes:String(x.notes||'').slice(0,8000),deadline:/^\d{4}-\d\d-\d\d$/.test(x.deadline)?x.deadline:'',tags:Array.isArray(x.tags)?x.tags.map(t=>String(t).slice(0,40)).slice(0,20):[],status:['go','nogo'].includes(x.status)?x.status:'open',outcome:['right','wrong'].includes(x.outcome)?x.outcome:'',archived:!!x.archived});
+  if(keepId&&okId(x.id))c.id=x.id;
+  if(+x.created)c.created=+x.created;if(+x.updated)c.updated=+x.updated;
+  if(x.answers&&typeof x.answers==='object')for(const [k,v] of Object.entries(x.answers).slice(0,50))if(okId(k))c.answers[k]=String(v).slice(0,2000);
+  if(x.cm&&typeof x.cm==='object')c.cm={g:String(x.cm.g||'').slice(0,3),s:Number.isFinite(+x.cm.s)?+x.cm.s:null,v:String(x.cm.v||'').slice(0,200),h:Math.sign(+x.cm.h||0),gt:Math.sign(+x.cm.gt||0),win:okId(x.cm.win)?x.cm.win:null};
+  if(x.mode==='mx'){c.mode='mx';c.opts=(Array.isArray(x.opts)?x.opts:[]).slice(0,12).filter(o=>o&&okId(o.id)).map(o=>({id:o.id,name:String(o.name||'Option').slice(0,80)}));c.crit=(Array.isArray(x.crit)?x.crit:[]).slice(0,40).filter(k=>k&&okId(k.id)).map(k=>({id:k.id,name:String(k.name||'Criterion').slice(0,80),w:Math.min(10,Math.max(1,Math.round(+k.w)||5))}));c.cells={};
+    for(const o of c.opts)for(const k of c.crit){const v=x.cells&&+x.cells[o.id+'|'+k.id];if(v>=1&&v<=10)c.cells[o.id+'|'+k.id]=Math.round(v)}
+    if(okId(x.pick)&&c.opts.some(o=>o.id===x.pick))c.pick=x.pick;return c}
+  if(!Array.isArray(x.items))return null;
+  c.items=x.items.slice(0,200).map(i=>{const t=i.t??i.text;if(!t)return null;return {id:uid(),side:(i.s===0||i.side==='con')?'con':'pro',text:String(t).slice(0,200),w:Math.min(10,Math.max(1,Math.round(+i.w)||5)),p:pr(i)||100,kind:(i.g===1||i.kind==='gut')?'gut':'logic'}}).filter(Boolean);
+  return c;
+}
+function merge(ls,keepId){
+  let add=0,upd=0;snap();S.lists=S.lists.filter(l=>!l.sample);
+  for(const x of ls){const c=clean(x,keepId);if(!c)continue;const i=S.lists.findIndex(l=>l.id===c.id);
+    if(i<0){S.lists.push(c);add++;local();push(c)}else if((c.updated||0)>(S.lists[i].updated||0)){S.lists[i]=c;upd++;local();push(c)}}
+  if(!S.lists.length)S.lists=[Object.assign(mk('New decision'),{sample:true})];
+  if(!S.lists.some(l=>l.id===S.cur))S.cur=S.lists[0].id;
+  return [add,upd];
+}
+function mergeQs(qs){if(!Array.isArray(qs))return;const have=new Set(P.qs.map(q=>q.id));for(const q of qs.slice(0,40))if(q&&okId(q.id)&&!have.has(q.id)&&typeof q.t==='string'){P.qs.push({id:q.id,t:q.t.slice(0,300)})}savePrefs()}
+
+function md(l){
+  if(isMx(l)){const m=gradeMx(l);return `# ${l.title}\n\n${m.ok?`Leader: ${m.v} · ${m.label}`:'No scores yet'}\n${l.desc?`\n${l.desc}\n`:''}\n## Ranking\n${m.res.map((r,k)=>`${k+1}. ${r.o.name} — ${r.pct}/100`).join('\n')}\n\n## Criteria\n${(l.crit||[]).map(c=>`- ${c.name} (importance ${c.w}): ${(l.opts||[]).map(o=>`${o.name} ${cv(l.cells,o.id,c.id)}`).join(', ')}`).join('\n')}\n${l.notes?`\n## Notes\n${l.notes}\n`:''}`}
+  const g=grade(l),f=s=>l.items.filter(i=>i.side===s).sort((a,b)=>pts(b)-pts(a)).map(i=>`- ${i.text} — impact ${i.w}, ${pr(i)}% chance = ${f1(pts(i))} pts${i.kind==='gut'?' (gut)':''}`).join('\n')||'- none';
+  return `# ${l.title}\n\nGrade ${g.g} · ${g.v} · score ${g.s}/100 (pros ${f1(g.P)} pts vs cons ${f1(g.C)} pts)${g.unc?`\nRange: worst ${g.worst}, best ${g.best}`:''}\n${l.deadline?`Deadline: ${l.deadline}\n`:''}${l.desc?`\n${l.desc}\n`:''}\n## Pros\n${f('pro')}\n\n## Cons\n${f('con')}\n${l.notes?`\n## Notes\n${l.notes}\n`:''}${l.status!=='open'?`\nCommitted: ${callName(l)}${l.outcome?` — ${l.outcome==='right'?'right call':'wrong call'}`:''}\n`:''}`}
+async function saveFile(name,data){try{await dl.save({filename:name,data});toast('Saved '+name)}catch(e){toast('Download cancelled')}}
+const slug=t=>(t||'decision').replace(/[^\p{L}\p{N} _-]/gu,'').trim().replace(/\s+/g,'-').slice(0,50)||'decision';
+
+// ---------- dialogs
+function modal(h,wide){const m=$('#md');m.className='md'+(wide?' wide':'');m.innerHTML=h;$('#ov').classList.add('on');const f=m.querySelector('button');f&&f.focus()}
+const close=()=>$('#ov').classList.remove('on');
+function newDlg(){modal(`<h2>New decision</h2>
+ <h3 class="sec">Pros &amp; cons — should I do it?</h3><div class="tg">${TPL.map((t,k)=>`<button data-tpl="${k}"><b>${esc(t.n)}</b><small>${esc(t.d)}</small></button>`).join('')}</div>
+ <h3 class="sec">Compare options — which one is best?</h3><div class="tg">${MTPL.map((t,k)=>`<button data-mtpl="${k}"><b>${esc(t.n)}</b><small>${esc(t.d)}</small></button>`).join('')}</div>
+ <p style="margin-bottom:0"><button class="b" data-a="x">Cancel</button></p>`,1)}
+function flip(){modal(`<h2>Coin flip</h2><p class="mu" style="margin-top:0">Too close to call on the numbers. Let the coin break the tie — and notice whether you hoped for the other side.</p><div class="coin spin" id="coin">…</div><p style="text-align:center"><button class="b pri" data-a="reflip">Flip again</button> <button class="b" data-a="x">Done</button></p>`);
+  const l=cur(),o=isMx(l)?gradeMx(l).res.filter((r,k,a)=>r.raw===a[0].raw).map(r=>r.o.name):['GO','NO-GO'];
+  setTimeout(()=>{const c=$('#coin');if(c){c.textContent=o[Math.floor(Math.random()*o.length)];if(c.textContent.length>8)c.style.fontSize='20px'}},900)}
+function help(){
+  const b=+P.band||5,go=50+b,no=50-b;
+  const ex=[['Big raise you are sure to get',8,100],['Could make partner',10,25],['Small perk, unlikely',3,25]];
+  modal(`<div style="display:flex;justify-content:space-between;align-items:start;gap:12px"><h2>How Verdict works</h2><button class="b" data-a="x">Close</button></div>
+  <div class="hs">
+   <section class="big"><h3>Points: impact × chance</h3><p>Every pro and con gets two ratings. <b>Impact</b> (1–10) is how much it matters if it happens. <b>Chance</b> is how likely it is: Certain 100%, Likely 75%, 50/50, Unlikely 25%, Long shot 10%. Its points are impact × chance.</p>
+    <div class="ex"><b>Factor</b><b>Impact</b><b>Chance</b><b>Points</b>${ex.map(([t,w,p])=>`<span>${t}</span><span>${w}</span><span>${p}%</span><b style="color:var(--gold2);font-size:15px">${f1(w*p/100)}</b>`).join('')}</div>
+    <p>So a huge long shot (10 × 25% = 2.5) outscores a small long shot (3 × 25% = 0.75), but a sure thing still counts for more than either.</p></section>
+   <section class="big"><h3>Score, grade and verdict</h3><p>All the pros' points are added up, and all the cons' points. Your <b>score</b> is the pros' share of the total, out of 100. 50 means dead even.</p>
+    <div class="gt"><b>A+</b><span>80+ — decisive GO</span><b>A</b><span>70–79 — strong GO</span><b>B</b><span>${Math.max(62,go+1)}–69 — solid GO</span><b>C</b><span>${go}+ — lean GO</span><b>D</b><span>${no+1}–${go-1} — too close to call</span><b>F</b><span>${no} or less — NO-GO, the cons win</span></div>
+    <p style="margin-top:8px">In Compare options, the grade is the winning option's score: A+ 85+, A 75+, B 65+, C 55+, D 45+, F below.</p></section>
+   ${HELP.map(([h,p])=>`<section><h3>${h}</h3><p>${p}</p></section>`).join('')}
+  </div>`,1);
+}
+const TOUR=[
+ ['1','List what’s at stake','Name your decision, then add every pro and con you can think of. Press Enter after each one to add the next straight away. Choosing between several options? Pick Compare options under + New decision.'],
+ ['2','Rate each factor',`<b>Impact</b>: how much it matters. <b>Chance</b>: how likely it is. Points = impact × chance.<br><span class="demo"><span>Could make partner</span><span>10 × 25%</span><b>= 2.5 pts</b><span>Sure raise</span><span>8 × 100%</span><b>= 8 pts</b></span><br>On a phone, swipe a factor left to delete it, right to switch head/gut.`],
+ ['3','Read the verdict','The grade and GO / NO-GO update as you go. Before you commit, check What would flip it, the best and worst case, and the gut-check questions.']
+];
+function tour(k=0){S.tk=k;const [n,h,p]=TOUR[k];modal(`<div class="tour"><div class="ti">${n}</div><h2>${h}</h2><p>${p}</p><div class="dots">${TOUR.map((_,j)=>`<i class="${j===k?'on':''}"></i>`).join('')}</div>
+ <div class="tnav"><button class="b" data-a="${k?'tback':'tdone'}">${k?'Back':'Skip'}</button><button class="b pri" data-a="${k<TOUR.length-1?'tnext':'tdone'}">${k<TOUR.length-1?'Next':'Let’s go'}</button></div></div>`)}
+
+function doUndo(){
+  const p=S.undo.pop();if(!p)return toast('Nothing to undo');
+  const old=JSON.parse(p),ids=new Set([...S.lists,...old].map(l=>l.id));S.lists=old;
+  if(!S.lists.some(l=>l.id===S.cur))S.cur=S.lists[0]&&S.lists[0].id;
+  local();ids.forEach(id=>{const l=S.lists.find(x=>x.id===id);if(l){if(!l.sample){l.updated=Date.now();push(l)}}else if(col&&synced)write(id)});
+  render();toast('Undone');
+}
+function commitMeta(l){if(isMx(l)){const m=gradeMx(l);return {g:m.g,s:m.ok?m.win.pct:null,v:m.v,win:m.lead}}const g=grade(l);return {g:g.g,s:g.s,v:g.v,h:g.hn===null?0:Math.sign(Math.round(g.hn*100)),gt:g.gn===null?0:Math.sign(Math.round(g.gn*100))}}
+
+// ---------- events
+const M=$('#main');
+M.addEventListener('focusin',e=>{if(e.target.matches('#title,#desc,#notes,#tags,#dead,.itx,.chs,input[type=range],.on,.cn,.cw,.cell,.qa'))S.pre=JSON.stringify(S.lists)});
+M.addEventListener('toggle',e=>{if(e.target.id==='gcd'){S.gc=e.target.open;const s=e.target.querySelector('summary span');if(s)s.textContent=s.textContent.replace(/hide|open$/,S.gc?'hide':'open')}},true);
+M.addEventListener('change',e=>{
+  const t=e.target,l=cur();
+  if(t.id==='pband'){P.band=+t.value;savePrefs();toast('Scoring updated');renderSide();return}
+  if(t.id==='pdw'){P.dw=+t.value;P.last={};savePrefs();return}
+  if(t.id==='pdp'){P.dp=+t.value;P.last={};savePrefs();return}
+  if(t.id==='psort'){P.sort=t.value;savePrefs();return}
+  if(t.classList.contains('qt')){savePrefs();return}
+  if(t.closest('.add,.addc,.addq'))return;
+  if(S.pre){S.undo.push(S.pre);S.pre=null}
+  if(t.matches('[data-jo]')){const x=S.lists.find(y=>y.id===t.dataset.jo);if(x){x.outcome=t.value;save(x);render()}return}
+  if(!l||S.view!=='decide')return;
+  if(t.classList.contains('chs')){const i=l.items.find(x=>x.id===t.closest('.it').dataset.id);if(i){i.p=+t.value;save(l);render()}return}
+  if(t.classList.contains('cw')){const c=(l.crit||[]).find(x=>x.id===t.dataset.c);if(c){c.w=+t.value;save(l);render()}return}
+  if(t.classList.contains('cell')){l.cells=l.cells||{};l.cells[t.dataset.o+'|'+t.dataset.c]=+t.value;save(l);render();return}
+  if(t.type==='range'){save(l);render();return}
+  if(t.id==='dead'){l.deadline=t.value;save(l);render();return}
+  save(l);renderSide();
+});
+M.addEventListener('input',e=>{
+  const t=e.target;
+  if(S.view==='settings'&&t.classList.contains('qt')){const q=P.qs.find(x=>x.id===t.closest('.qe').dataset.q);if(q)q.t=t.value;return}
+  const l=cur();if(!l||S.view!=='decide'||t.closest('.add,.addc'))return;
+  if(t.id==='title'){l.title=t.value.replace(/\n/g,' ');fit()}else if(t.id==='desc')l.desc=t.value;else if(t.id==='notes')l.notes=t.value;
+  else if(t.id==='tags')l.tags=t.value.split(',').map(s=>s.trim()).filter(Boolean);
+  else if(t.classList.contains('qa')){l.answers=l.answers||{};l.answers[t.closest('.q').dataset.q]=t.value;if(l.sample){delete l.sample;local()}return}
+  else if(t.classList.contains('on')){const o=(l.opts||[]).find(x=>x.id===t.dataset.o);if(o)o.name=t.value}
+  else if(t.classList.contains('cn')){const c=(l.crit||[]).find(x=>x.id===t.dataset.c);if(c)c.name=t.value}
+  else{const r=t.closest('.it');if(!r)return;const i=l.items.find(x=>x.id===r.dataset.id);if(!i)return;
+    if(t.type==='range'){i.w=+t.value;t.style.setProperty('--p',pct(i.w));r.querySelector('.wv').textContent=t.value;r.querySelector('.pts').innerHTML=`<small>=</small>${f1(pts(i))} pts`}else if(t.classList.contains('itx'))i.text=t.value;else return}
+  if(l.sample){delete l.sample;local()}
+  refresh();
+});
+M.addEventListener('submit',e=>{e.preventDefault();const f=e.target,l=cur();
+  if(f.classList.contains('addq')){const v=f.q.value.trim();if(!v)return;P.qs.push({id:'u'+uid(),t:v.slice(0,300)});savePrefs();render();const n=$('.addq input');n&&n.focus();return}
+  if(f.classList.contains('addc')){const v=f.n.value.trim();if(!v||!l)return;act(()=>{l.crit=l.crit||[];l.crit.push({id:uid(),name:v.slice(0,80),w:+f.w.value})});render();const n=$('.addc input');n&&n.focus();return}
+  const t=f.t.value.trim();if(!t||!l)return;const side=f.dataset.side,w=+f.w.value,p=+f.p.value,id=uid();
+  P.last[side]={w,p};savePrefs();
+  act(()=>l.items.push({id,side,text:t,w,p,kind:'logic'}));S.fresh=id;render();
+  const nf=document.querySelector(`.add[data-side=${side}] input`);nf&&nf.focus()});
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;const l=cur();const a=b.dataset.a;
+  if(b.dataset.open){S.cur=b.dataset.open;S.view='decide';$('#aside').classList.remove('open');render();scrollTo(0,0);return}
+  if(b.dataset.v){S.view=b.dataset.v;S.arm=false;$('#aside').classList.remove('open');render();scrollTo(0,0);return}
+  if(b.dataset.f){S.filter=b.dataset.f;render();return}
+  if(b.dataset.cmp){const id=b.dataset.cmp;S.cmp=S.cmp.includes(id)?S.cmp.filter(x=>x!==id):[...S.cmp,id].slice(-3);if(!S.cmp.length)S.cmp=[id];render();return}
+  if(b.dataset.tpl||b.dataset.mtpl){snap();let n;if(b.dataset.tpl){const t=TPL[+b.dataset.tpl];n=mk(t.t,t.i)}else{const t=MTPL[+b.dataset.mtpl];n=mkMx(t.t,t.o,t.c,t.s)}S.lists=S.lists.filter(x=>!x.sample);S.lists.unshift(n);S.cur=n.id;S.view='decide';S.filter='open';save(n);close();render();scrollTo(0,0);const ti=$('#title');ti&&(ti.focus(),ti.select());return}
+  if(b.dataset.st&&l){act(()=>{l.status=b.dataset.st;if(l.status==='open'){l.outcome='';delete l.pick;delete l.cm}else{l.cm=commitMeta(l);if(l.status==='nogo')delete l.pick}});render();if(b.dataset.st!=='open')toast('Committed. Log the outcome later in Ranks & journal.');return}
+  if(b.dataset.pick&&l){act(()=>{l.status='go';l.pick=b.dataset.pick;l.cm=commitMeta(l)});render();toast('Committed. Log the outcome later in Ranks & journal.');return}
+  if('oc' in b.dataset&&l){act(()=>{l.outcome=b.dataset.oc});refresh();return}
+  if(b.id==='new'||a==='new')return newDlg();
+  if(b.id==='undo'||a==='undo'){$('#toast').classList.remove('on');return doUndo()}
+  if(a==='lists')return $('#aside').classList.toggle('open');
+  if(a==='x')return close();
+  if(a==='help')return help();
+  if(a==='tour')return tour(0);
+  if(a==='tnext')return tour(S.tk+1);
+  if(a==='tback')return tour(S.tk-1);
+  if(a==='tdone'){try{localStorage.setItem(LT,'1')}catch(err){}S.toured=1;return close()}
+  if(a==='flip'||a==='reflip')return flip();
+  if(a==='backup')return saveFile('verdict-backup.json',JSON.stringify({app:'verdict',v:3,qs:P.qs,lists:S.lists.filter(x=>!x.sample)},null,2));
+  if(a==='import')return $('#imp').click();
+  if(a==='copycode'){const c=$('#mycode').value||S.code;if(!c)return toast('Code still building — try again');navigator.clipboard.writeText(c).then(()=>toast('Sync code copied'),()=>{const t=$('#mycode');t.focus();t.select();toast('Selected — press Ctrl+C to copy')});return}
+  if(a==='loadcode'){const v=$('#incode').value.trim();if(!v)return toast('Paste a code first');try{const d=await dec(v);mergeQs(d.qs);const [ad,up]=merge(Array.isArray(d.lists)?d.lists:[],true);$('#incode').value='';render();toast(ad||up?`Loaded: ${ad} new, ${up} updated`:'Already up to date')}catch(err){toast('That is not a valid Verdict code')}return}
+  if(a==='delq'){const id=b.closest('.qe').dataset.q;P.qs=P.qs.filter(q=>q.id!==id);savePrefs();render();toast('Question deleted');return}
+  if(a==='resetq'){const have=new Set(P.qs.map(q=>q.id));DQ.forEach(q=>{if(!have.has(q.id))P.qs.push({...q})});P.qs.forEach(q=>{const d=DQ.find(x=>x.id===q.id);if(d)q.t=d.t});savePrefs();render();toast('Default questions restored');return}
+  if(a==='wipe'){if(S.arm!=='all'){S.arm='all';render();setTimeout(()=>{if(S.arm==='all'){S.arm=false;if(S.view==='settings')render()}},4000);return}
+    snap();const ids=S.lists.map(x=>x.id);S.lists=[Object.assign(mk('New decision'),{sample:true})];S.cur=S.lists[0].id;local();if(col&&synced)ids.forEach(id=>{clearTimeout(tm[id]);write(id)});S.arm=false;render();toast('All deleted',1);return}
+  if(!l)return;
+  const r=b.closest('.it'),it=r&&l.items.find(x=>x.id===r.dataset.id);
+  if(a==='del'&&it){act(()=>{l.items=l.items.filter(x=>x!==it)});render();toast('Factor deleted',1);return}
+  if(a==='kind'&&it){act(()=>{it.kind=it.kind==='gut'?'logic':'gut'});b.classList.toggle('gut');b.textContent=it.kind==='gut'?'GUT':'HEAD';refresh();return}
+  if(a==='q2pro'||a==='q2con'){const q=b.closest('.q'),txt=q.querySelector('.qa').value.trim();if(!txt)return toast('Write an answer first');const side=a==='q2pro'?'pro':'con',lw=P.last[side]||{},id=uid();act(()=>l.items.push({id,side,text:txt.replace(/\s+/g,' ').slice(0,140),w:lw.w||P.dw,p:lw.p||P.dp,kind:'gut'}));S.fresh=id;const y=scrollY;render();scrollTo(0,y);toast(`Added as a ${side} — set its impact and chance`);return}
+  if(a==='addopt'){const id=uid();act(()=>{l.opts=l.opts||[];l.opts.push({id,name:'Option '+String.fromCharCode(65+l.opts.length%26)})});render();const n=document.querySelector(`.on[data-o="${id}"]`);n&&(n.focus(),n.select());return}
+  if(a==='delopt'){if((l.opts||[]).length<=1)return toast('Keep at least one option');act(()=>{l.opts=l.opts.filter(o=>o.id!==b.dataset.o)});render();toast('Option removed',1);return}
+  if(a==='delcrit'){act(()=>{l.crit=(l.crit||[]).filter(c=>c.id!==b.dataset.c)});render();toast('Criterion removed',1);return}
+  if(a==='copy'){navigator.clipboard.writeText(md(l)).then(()=>toast('Summary copied'),()=>toast('Copy was blocked by the browser'));return}
+  if(a==='dlmd')return saveFile(slug(l.title)+'.md',md(l));
+  if(a==='dup'){snap();const n=JSON.parse(JSON.stringify(l));Object.assign(n,{id:uid(),title:l.title+' (copy)',status:'open',outcome:'',archived:false,created:Date.now()});delete n.cm;delete n.pick;(n.items||[]).forEach(i=>i.id=uid());delete n.sample;S.lists.unshift(n);S.cur=n.id;save(n);render();toast('Duplicated');return}
+  if(a==='arch'){act(()=>{l.archived=!l.archived});toast(l.archived?'Archived':'Back in play');render();return}
+  if(a==='rm'){if(!S.arm){S.arm=true;b.classList.add('arm');b.textContent='Confirm delete';setTimeout(()=>{S.arm=false;if(b.isConnected){b.classList.remove('arm');b.textContent='Delete'}},4000);return}
+    snap();const id=l.id;S.lists=S.lists.filter(x=>x.id!==id);local();if(col&&synced){clearTimeout(tm[id]);write(id)}if(!S.lists.length)S.lists=[Object.assign(mk('New decision'),{sample:true})];S.cur=S.lists[0].id;render();toast('Decision deleted',1);return}
+});
+// swipe gestures on factors (touch)
+let sw=null;
+M.addEventListener('touchstart',e=>{const it=e.target.closest('.it');if(!it||e.target.closest('input[type=range],select,button'))return;const t=e.touches[0];sw={it,x:t.clientX,y:t.clientY,dx:0,on:false}},{passive:true});
+M.addEventListener('touchmove',e=>{if(!sw)return;const t=e.touches[0],dx=t.clientX-sw.x,dy=t.clientY-sw.y;
+  if(!sw.on){if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){sw=null;return}if(Math.abs(dx)<16)return;sw.on=true;sw.it.classList.add('drag');document.activeElement&&document.activeElement.blur&&document.activeElement.blur()}
+  sw.dx=dx;sw.it.style.transform=`translateX(${dx}px)`;sw.it.dataset.sw=dx<-90?'del':dx>90?'kind':''},{passive:true});
+M.addEventListener('touchend',()=>{if(!sw)return;const {it,dx,on}=sw;sw=null;it.classList.remove('drag');it.style.transform='';delete it.dataset.sw;if(!on)return;
+  const l=cur(),i=l&&l.items.find(x=>x.id===it.dataset.id);if(!i)return;
+  if(dx<-90){act(()=>{l.items=l.items.filter(x=>x!==i)});render();toast('Factor deleted',1)}
+  else if(dx>90){act(()=>{i.kind=i.kind==='gut'?'logic':'gut'});render();toast(i.kind==='gut'?'Marked GUT':'Marked HEAD')}});
+M.addEventListener('touchcancel',()=>{if(sw){sw.it.classList.remove('drag');sw.it.style.transform='';delete sw.it.dataset.sw;sw=null}});
+
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')close()});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')close();
+  if(e.key==='Enter'&&e.target.id==='title'){e.preventDefault();e.target.blur()}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!e.shiftKey&&!e.target.matches('input:not([type=range]),textarea')){e.preventDefault();doUndo()}
+});
+$('#q').addEventListener('input',e=>{S.q=e.target.value;renderSide()});
+$('#imp').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const d=JSON.parse(await f.text());if(!Array.isArray(d))mergeQs(d.qs);const [ad,up]=merge((Array.isArray(d)?d:d.lists)||[],true);render();toast(`Restored: ${ad} new, ${up} updated`)}catch(err){toast('That file is not a Verdict backup')}});
+
+// outside Claude (e.g. GitHub Pages): plain browser downloads
+if(!window.claude)dl={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/plain'}));a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}};
+render();
+let toured=false;try{toured=!!localStorage.getItem(LT)}catch(e){}
+if(!toured&&S.lists.every(l=>l.sample))setTimeout(()=>{if(!$('#ov').classList.contains('on'))tour(0)},400);
+
+// inside Claude: account sync and downloads
+(async()=>{try{if(!window.claude)return;
+  claude.use('downloads').then(d=>{if(d){dl=d;if(!M.contains(document.activeElement))render()}}).catch(()=>{});
+  const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+  if(!db||!user)return;const id=await user.id();if(!id)return;
+  col=db.collection('data/users/'+id);
+  sync('Connecting…');
+  const to=setTimeout(()=>{if(!synced)sync('Saved on this device — account not reachable yet')},10000);
+  col.onSnapshot(s=>{
+    if(!synced){if(s.metadata.fromCache)return;synced=true;clearTimeout(to);
+      const rm=new Map(s.docs.map(d=>[d.id,JSON.parse(JSON.stringify(d.data()))])),kn=known(),out=[],up=[];
+      for(const [k,r] of rm){const l=S.lists.find(x=>x.id===k);if(l&&!l.sample&&(l.updated||0)>(r.updated||0)){out.push(l);up.push(l)}else out.push(r)}
+      for(const l of S.lists){if(l.sample||rm.has(l.id)||kn.has(l.id))continue;out.push(l);up.push(l)}
+      if(out.length)S.lists=out;
+      addKnown([...rm.keys()]);local();up.forEach(push);
+      if(!S.lists.some(l=>l.id===S.cur))S.cur=S.lists[0]&&S.lists[0].id;
+      sync('Synced to your account');if(M.contains(document.activeElement)||$('#ov').classList.contains('on'))renderSide();else render();return}
+    let ch=0;
+    for(const c of s.docChanges()){const d=c.doc;if(d.metadata.hasPendingWrites)continue;
+      const i=S.lists.findIndex(x=>x.id===d.id);
+      if(c.type==='removed'){if(i>=0&&!tm[d.id]&&!busy[d.id]){S.lists.splice(i,1);ch=1}continue}
+      const r=JSON.parse(JSON.stringify(d.data()));addKnown([d.id]);
+      if(i>=0&&(S.lists[i].updated||0)>=(r.updated||0))continue;
+      if(i>=0)S.lists[i]=r;else S.lists.push(r);ch=1}
+    if(!ch)return;
+    if(!S.lists.length)S.lists=[Object.assign(mk('New decision'),{sample:true})];
+    if(!S.lists.some(l=>l.id===S.cur))S.cur=S.lists[0].id;
+    local();if(M.contains(document.activeElement))renderSide();else render();
+  },()=>{clearTimeout(to);sync('Saved on this device only')});
+}catch(e){}})();
+}
+</script>
+</body>
+</html>
